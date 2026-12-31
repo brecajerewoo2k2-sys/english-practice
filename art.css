@@ -1,0 +1,35 @@
+/* Chuyển động cho tranh */
+.br,.hd,.wv,.sw,.sway,.tk,.bl,.st path,.fl,.hop,.nt,.dr,.play,.alarm,.bars path,.drg,.spray{transform-box:fill-box}
+.br{animation:br 3.6s ease-in-out infinite;transform-origin:50% 100%}@keyframes br{50%{transform:scaleY(1.012)}}
+.hd{animation:hd 4.4s ease-in-out infinite;transform-origin:50% 90%}@keyframes hd{25%{transform:rotate(-2.500deg)}70%{transform:rotate(2.500deg)}}
+.bl{animation:bl 4.2s infinite;transform-origin:50% 50%}@keyframes bl{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.tk{animation:tk .34s ease-in-out infinite alternate;transform-origin:50% 40%}@keyframes tk{to{transform:scaleY(.3)}}
+.wv{animation:wv .9s ease-in-out infinite alternate;transform-origin:15% 90%}@keyframes wv{from{transform:rotate(-7deg)}to{transform:rotate(11deg)}}
+.sw{animation:sw 3.2s ease-in-out infinite alternate;transform-origin:50% 0}@keyframes sw{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.sway{animation:sway 4s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes sway{to{transform:rotate(2.500deg)}}
+.st path{animation:st 2.6s ease-in-out infinite}.st path+path{animation-delay:1s}@keyframes st{0%{transform:translateY(8px);opacity:0}40%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+.fl{animation:fl .4s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes fl{to{transform:scale(1.08,.84)}}
+.tw{animation:tw 2s ease-in-out infinite alternate}@keyframes tw{to{opacity:.2}}
+.cl{animation:cl 16s ease-in-out infinite alternate}@keyframes cl{to{transform:translateX(34px)}}
+.plane{animation:plane 11s linear infinite}@keyframes plane{from{transform:translate(-150px,190px) rotate(-6deg)}to{transform:translate(480px,76px) rotate(-6deg)}}
+.belt{animation:belt 9s linear infinite}@keyframes belt{to{transform:translateX(120px)}}
+.wave{animation:wave 4s linear infinite}@keyframes wave{to{transform:translateX(60px)}}
+.drg{animation:drg 3s ease-in-out infinite alternate}@keyframes drg{from{transform:translate(-14px,5px)}to{transform:translate(16px,-7px)}}
+.spray{animation:spray .8s linear infinite}@keyframes spray{to{stroke-dashoffset:-14}}
+.beam1,.beam2{animation:beam 4s ease-in-out infinite alternate;transform-origin:200px -20px}.beam2{animation-duration:5.500s;animation-direction:alternate-reverse}@keyframes beam{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.hop{animation:hop .5s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-8px)}}
+.nt{animation:nt 2.4s ease-out infinite}@keyframes nt{0%{transform:translateY(14px);opacity:0}30%{opacity:1}100%{transform:translate(8px,-34px) rotate(14deg);opacity:0}}
+.rain{animation:rain .7s linear infinite}@keyframes rain{to{transform:translate(-20px,340px)}}
+.dr{animation:dr 1s ease-in infinite}@keyframes dr{to{transform:translateY(16px);opacity:0}}
+.play{animation:play 1.2s ease-in-out infinite alternate;transform-origin:50% 50%}@keyframes play{to{transform:scale(1.2)}}
+.alarm{animation:tw .5s infinite alternate}
+.bars path{animation:bars 2s ease-in-out infinite alternate;transform-origin:50% 100%}.bars path+path{animation-delay:.4s}@keyframes bars{from{transform:scaleY(.55)}}
+.truck{animation:truck .3s infinite alternate}@keyframes truck{to{transform:translateY(-1.500px)}}
+.type{stroke-dasharray:44;animation:type 3s steps(12) infinite}@keyframes type{from{stroke-dashoffset:44}60%,100%{stroke-dashoffset:0}}
+.still :is(svg *){animation-play-state:paused}.still:hover :is(svg *),.still:focus-visible :is(svg *){animation-play-state:running}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+.ride{animation:ride 6s linear infinite}@keyframes ride{to{transform:translateX(540px)}}
+.bobw{animation:bobw 6s ease-in-out infinite alternate}@keyframes bobw{from{transform:translate(-5px,-2px) rotate(-.6deg)}to{transform:translate(7px,3px) rotate(.6deg)}}
+.fog{animation:fogm 14s ease-in-out infinite alternate}@keyframes fogm{from{transform:translateX(-60px)}to{transform:translateX(70px)}}
+.burst{transform-box:fill-box;transform-origin:0 60%;animation:burst 1.8s ease-in-out infinite}@keyframes burst{0%,100%{transform:scale(.25);opacity:0}30%,75%{transform:scale(1);opacity:1}50%{transform:scale(1.1,.9)}}
+.glow{animation:glow .7s ease-in-out infinite alternate}@keyframes glow{to{opacity:.55}}
