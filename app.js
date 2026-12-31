@@ -183,14 +183,14 @@ const has = i => P.best[vid(i)] != null, gold = i => P.best[vid(i) + "-lt"] >= P
 const legOf = i => TRIP.legs.find(l => ROUTE.indexOf(i) >= l.from && ROUTE.indexOf(i) < l.to), legDone = l => ROUTE.slice(l.from, l.to).every(has);
 const PERF = (() => { let d = "M0 0"; const n = 12, m = 15; for (let k = 0; k < n; k++) d += "h2.5a2.5 2.5 0 0 0 5 0h2.5"; for (let k = 0; k < m; k++) d += "v2.5a2.5 2.5 0 0 0 0 5v2.5"; for (let k = 0; k < n; k++) d += "h-2.5a2.5 2.5 0 0 0 -5 0h-2.5"; for (let k = 0; k < m; k++) d += "v-2.5a2.5 2.5 0 0 0 0-5v-2.5"; return d + "z"; })();
 const day = i => { const t = P.best[vid(i) + "-day"], d = t && new Date(t); return d ? `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}` : "ĐÃ GHÉ"; };
-function stampSvg(i, hit) {
-  const s = VN[i], g = gold(i), nm = s.id === "saigon" ? "TP.HCM" : s.place;
-  return `<svg class="stp" viewBox="-2 -2 124 154" aria-hidden="true"><path d="${PERF}" fill="${g ? "#ffcf33" : "#fffaf0"}" class="stpe"/><svg x="9" y="9" width="102" height="102" viewBox="30 0 340 340" preserveAspectRatio="xMidYMid slice">${BG[s.p[0].bg]}</svg><rect x="9" y="9" width="102" height="102" fill="none" stroke="#2a1238" stroke-width="1.500"/><text x="60" y="126" text-anchor="middle" font-size="${nm.length > 11 ? 11 : 13}" font-weight="700" fill="#2a1238">${nm}</text><text x="12" y="140" font-size="8" fill="#5b3a2a">VIỆT NAM</text><text x="108" y="140" font-size="8" text-anchor="end" fill="#5b3a2a">${ROUTE.indexOf(i) + 1}/20</text>${g ? `<path transform="translate(24 25)" fill="#ffcf33" stroke="#2a1238" stroke-width="1.500" d="M0-12l3.500 7.500 8.500 1-6.200 5.700 1.600 8.300L0 6.500l-7.400 4 1.600-8.300L-12-3.500l8.500-1z"/>` : ""}<g class="${hit ? "mark" : ""}"><g transform="translate(83 78) rotate(-16)" fill="none" stroke="#a3172a" stroke-width="1.800" opacity=".88"><circle r="25" fill="#fffaf0" fill-opacity=".55"/><circle r="20"/><path d="M-34-4q4-4 8 0M-34 4q4-4 8 0" /><text y="3" text-anchor="middle" font-size="7.500" font-weight="700" fill="#a3172a" stroke="none">${day(i)}</text></g></g></svg>`;
+function stampSvg(i, hit, ghost) {
+  const s = VN[i], g = !ghost && gold(i), nm = s.id === "saigon" ? "TP.HCM" : s.place;
+  return `<svg class="stp" viewBox="-2 -2 124 154" aria-hidden="true"><path d="${PERF}" fill="${g ? "#ffcf33" : "#fffaf0"}" class="stpe"/><svg class="pic0" x="9" y="9" width="102" height="102" viewBox="30 0 340 340" preserveAspectRatio="xMidYMid slice">${BG[s.p[0].bg]}</svg><rect x="9" y="9" width="102" height="102" fill="none" stroke="#2a1238" stroke-width="1.500"/><text x="60" y="126" text-anchor="middle" font-size="${nm.length > 11 ? 11 : 13}" font-weight="700" fill="#2a1238">${nm}</text><text x="12" y="140" font-size="8" fill="#5b3a2a">VIỆT NAM</text><text x="108" y="140" font-size="8" text-anchor="end" fill="#5b3a2a">${ROUTE.indexOf(i) + 1}/20</text>${ghost ? "</svg>" : (g ? `<path transform="translate(24 25)" fill="#ffcf33" stroke="#2a1238" stroke-width="1.500" d="M0-12l3.500 7.500 8.500 1-6.200 5.700 1.600 8.300L0 6.500l-7.400 4 1.600-8.300L-12-3.500l8.500-1z"/>` : "") + `<g class="${hit ? "mark" : ""}"><g transform="translate(83 78) rotate(-16)" fill="none" stroke="#a3172a" stroke-width="1.800" opacity=".88"><circle r="25" fill="#fffaf0" fill-opacity=".55"/><circle r="20"/><path d="M-34-4q4-4 8 0M-34 4q4-4 8 0" /><text y="3" text-anchor="middle" font-size="7.500" font-weight="700" fill="#a3172a" stroke="none">${day(i)}</text></g></g></svg>`}`;
 }
 const slot = i => has(i)
-  ? `<button class="slot still" data-card="${i}" aria-pressed="${CARD === i}" aria-label="Tem ${VN[i].place}, xem bưu thiếp">${stampSvg(i)}</button>`
-  : `<button class="slot none" data-card="${i}" aria-pressed="${CARD === i}" aria-label="${VN[i].place}, chưa có tem"><span><b>${ROUTE.indexOf(i) + 1}</b>${VN[i].place}</span></button>`;
-let CARD = null, HIT = null, RID = null; // tem đang mở, tem vừa đóng, câu đố đang đoán
+  ? `<button class="slot still ${NEW === i ? "fresh" : ""}" data-card="${i}" aria-pressed="${CARD === i}" aria-label="Tem ${VN[i].place}, xem bưu thiếp">${stampSvg(i, NEW === i)}</button>`
+  : `<button class="slot ghost still" data-card="${i}" aria-pressed="${CARD === i}" aria-label="${VN[i].place}, chưa có tem">${stampSvg(i, false, true)}</button>`;
+let CARD = null, HIT = null, RID = null, NEW = null; // tem đang mở, tem vừa đóng, câu đố đang đoán
 const post = i => { const [, , e, v] = TRIP.at[VN[i].id]; return `<div class="pcard"><div>${spk(e)}<p lang="en">${e}</p></div><p class="mute">${v}</p><p class="sign" lang="en">Love, Mai and ${esc(PROFILE.name)}</p></div>`; };
 // Hiện ở cuối truyện và cuối bài tập.
 const stampBox = (i, kind) => { const n = ROUTE.filter(has).length, l = legOf(i), fresh = HIT === i + kind;
@@ -207,14 +207,68 @@ function riddle() {
 }
 const detail = l => { const i = CARD; if (i == null || legOf(i) !== l) return ""; const s = VN[i], id = vid(i);
   return `<div class="cdet" aria-live="polite">${has(i) ? `<h3>Bưu thiếp từ ${s.place}</h3>${post(i)}<div class="acts"><a class="btn alt" href="#${id}">Đọc lại truyện</a>${gold(i) ? "" : `<a class="btn" href="#${id}-lt-quiz">Làm bài tập để lên tem vàng</a>`}</div>` : `<h3>${s.place}: ${s.t}</h3><p>Trang này còn trống. Đọc xong truyện là có tem.</p><div class="acts"><a class="btn" href="#${id}">Đọc truyện</a></div>`}</div>`; };
-function passPage() {
-  const n = ROUTE.filter(has).length, g = ROUTE.filter(gold).length, met = P.best["trip-open"] != null || n > 0;
-  main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1">Hộ chiếu của ${esc(PROFILE.name)}</h1><p>Đi tới đâu, lấy tem tới đó. Đọc xong truyện của một nơi là được đóng tem, qua bài tập thì tem lên vàng.</p><div class="bar trip" role="img" aria-label="${n} trên 20 tem">${ROUTE.map(i => `<i class="${gold(i) ? "g" : has(i) ? "y" : ""}"></i>`).join("")}</div><p><b>${n}/20 tem</b>, ${g} tem vàng</p></div></section>
+function passPage(keep) {
+  const n = ROUTE.filter(has).length, met = P.best["trip-open"] != null || n > 0, stay = keep || !!$("#book");
+  main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1" class="ph1">Hộ chiếu của ${esc(PROFILE.name)}</h1><div class="desk"><div id="book" class="book" role="group" aria-label="Cuốn hộ chiếu"></div></div><div id="bnav" class="bnav"></div><div id="under" aria-live="polite"></div></div></section>
   ${n === 20 ? `<section class="band"><div class="in"><h2>Đoạn kết: trang hai mươi mốt</h2>${comic(TRIP.end)}<div class="acts"><button class="btn" data-make21>Viết chuyến đi tiếp theo với Claude</button></div></div></section>` : ""}
-  <section class="band"><div class="in">${met ? riddle() + `<details class="prol"><summary>Xem lại đoạn mở đầu</summary>${comic(TRIP.open)}</details>` : `<h2>Cuốn hộ chiếu trống của bà</h2>${comic(TRIP.open)}<div class="acts"><button class="btn" data-depart>Nhận hộ chiếu, lên đường</button><button class="link" data-openread>Nghe cả đoạn</button></div>`}</div></section>
-  <section class="band soft"><div class="in">${TRIP.legs.map(l => { const r = ROUTE.slice(l.from, l.to), k = r.filter(has).length; return `<div class="leg"><div class="head"><h2>${l.t}</h2><p class="mute">${k}/${r.length} tem</p></div><div class="album">${r.map(slot).join("")}</div>${detail(l)}${k === r.length ? `<div class="letter"><h3>Thư của bà</h3><div class="rq">${spk(l.en)}<p lang="en">${l.en}</p></div><p class="mute">${l.vi}</p></div>` : ""}</div>`; }).join("")}</div></section>`;
+  <section class="band"><div class="in">${met ? riddle() + `<details class="prol"><summary>Xem lại đoạn mở đầu</summary>${comic(TRIP.open)}</details>` : `<h2>Cuốn hộ chiếu trống của bà</h2>${comic(TRIP.open)}<div class="acts"><button class="btn" data-depart>Nhận hộ chiếu, lên đường</button><button class="link" data-openread>Nghe cả đoạn</button></div>`}</div></section>`;
+  if (stay) return setBook();
+  BK = 0; CARD = null; setBook(); clearTimeout(openT);
+  if (met) { const nx = ROUTE.find(i => !has(i)), to = NEW != null ? pageOf(NEW) : nx != null ? pageOf(nx) : 8; openT = setTimeout(() => { if (!BK) flipTo(to); }, 700); }
 }
-const redoPass = sel => { const y = scrollY; passPage(); scrollTo(0, y); $(sel)?.focus({ preventScroll: true }); };
+const MANGO = `<svg viewBox="0 0 120 140" aria-hidden="true"><path fill="#bfe6d8" d="M0 0h120v140H0z"/><path fill="#1f8a86" d="M14 140q4-34 46-34t46 34z"/><path fill="#ffb12e" d="M62 24c34 0 46 26 42 50-4 26-22 42-46 42-26 0-42-16-42-38 0-28 20-54 46-54z"/><path fill="#ff7a4a" opacity=".55" d="M84 32c18 12 23 30 20 44-3 20-16 33-34 38 22-18 30-52 14-82z"/><path stroke="#6b4a24" stroke-width="5" stroke-linecap="round" d="M62 26l3-12"/><path fill="#2f9a58" d="M64 18q18-16 36-6-12 16-36 6z"/><g fill="#2a1238"><circle cx="44" cy="70" r="4.500"/><circle cx="76" cy="70" r="4.500"/></g><path d="M49 82q11 11 22 0" fill="none" stroke="#2a1238" stroke-width="3.500" stroke-linecap="round"/><g fill="#ff8a6a" opacity=".7"><circle cx="35" cy="80" r="6"/><circle cx="85" cy="80" r="6"/></g></svg>`;
+const EMBLEM = `<svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#ffcf33" stroke-width="3"><circle cx="60" cy="60" r="44"/><ellipse cx="60" cy="60" rx="20" ry="44"/><path d="M16 60h88M23 38h74M23 82h74"/><path fill="#ffcf33" stroke="#7a1626" stroke-width="2.500" d="M24 74l68-30q9-3 11 3 1 5-7 9L73 67l-16 27-9 3 6-22-20 8-6 9-6 2 1-14z"/></svg>`;
+function idPage(n, g) {
+  const nm = PROFILE.name.normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase(), ds = ROUTE.filter(has).map(i => P.best[vid(i) + "-day"]).filter(Boolean), f = ds.length ? new Date(Math.min(...ds)) : null;
+  const F = [["Họ tên / Name", esc(PROFILE.name)], ["Bạn đồng hành / Travels with", "Mai"], ["Level", P.level ? P.level.toUpperCase() : "Chưa xếp"], ["Tem đầu tiên / First stamp", f ? `${f.getDate()}.${f.getMonth() + 1}.${f.getFullYear()}` : "Chưa có"], ["Tem / Stamps", `${n}/20`], ["Tem vàng / Gold", `${g}/20`]];
+  return `<p class="pt">Thông tin người đi</p><div class="idg"><div class="ph">${MANGO}</div><dl>${F.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div><p class="mrz" aria-hidden="true">${`P<VNM${nm}<<MAI<TRAVELS<WITH<ME`.padEnd(34, "<").slice(0, 34).replace(/</g, "&lt;")}<br>${`EP2026<${String(n).padStart(2, "0")}OF20<<GOLD${String(g).padStart(2, "0")}`.padEnd(34, "<").replace(/</g, "&lt;")}</p>`;
+}
+// Cuốn sổ: 9 trang. Màn hình rộng mở hai trang, màn hình hẹp mở một trang.
+let BK = 0, FLIP = null, openT; // trang đang mở, lượt lật đang chạy
+const wide = () => innerWidth > 760, one = k => wide() ? Math.ceil(k / 2) * 2 : k;
+const LEAF = [[0, 3], [3, 6], [6, 11], [11, 15], [15, 18], [18, 20]];
+const pageOf = i => 3 + LEAF.findIndex(([f, t]) => ROUTE.indexOf(i) >= f && ROUTE.indexOf(i) < t);
+function pageHtml(k) {
+  const n = ROUTE.filter(has).length, g = ROUTE.filter(gold).length;
+  if (k === 0) return `<button class="sheet cover" data-turn="1" aria-label="Mở hộ chiếu"><span>English Practice</span>${EMBLEM}<b>HỘ CHIẾU</b><span lang="en">TRAVEL PASSPORT</span><i></i></button>`;
+  if (k === 1) return `<div class="sheet paper lf">${idPage(n, g)}<p class="pgn">1</p></div>`;
+  if (k === 2) return `<div class="sheet paper rt"><p class="pt">Hành trình</p><p class="nbig">${n}<small>/20 tem</small></p><div class="bar trip" role="img" aria-label="${n} trên 20 tem">${ROUTE.map(i => `<i class="${has(i) ? gold(i) ? "g" : "y" : ""}"></i>`).join("")}</div><ul class="rules"><li><b>Tem mờ</b> là nơi bạn chưa tới. Bấm vào để xem truyện.</li><li><b>Tem có dấu đỏ</b> là nơi bạn đã đọc xong truyện.</li><li><b>Tem vàng</b> là nơi bạn đã qua bài tập, từ ${PASS}%.</li></ul><p class="pgn">2</p></div>`;
+  const [f, t] = LEAF[k - 3], l = legOf(ROUTE[f]);
+  return `<div class="sheet paper ${k % 2 ? "lf" : "rt"}"><p class="pt">${l.t.split(": ")[1]}</p><div class="album ${t - f < 5 && k < 7 ? "few" : ""}">${ROUTE.slice(f, t).map(slot).join("")}${k === 8 ? `<div class="slot p21 ${n === 20 ? "on" : ""}"><b>21</b><span>${n === 20 ? "Trang của bạn" : "Mở khi đủ 20 tem"}</span></div>` : ""}</div><p class="pgn">${k}</p></div>`;
+}
+const under = () => { const k = one(BK), ls = TRIP.legs.filter(l => [k, wide() ? k - 1 : k].some(x => x > 2 && legOf(ROUTE[LEAF[x - 3][0]]) === l)); return ls.map(l => detail(l) + (legDone(l) ? `<div class="letter"><h3>Thư của bà: đủ tem ${l.t.split(": ")[1]}</h3><div class="rq">${spk(l.en)}<p lang="en">${l.en}</p></div><p class="mute">${l.vi}</p></div>` : "")).join(""); };
+function setBook() {
+  const b = $("#book"); if (!b) return; FLIP = null; BK = one(BK);
+  b.innerHTML = `<div class="half lp">${wide() && BK ? pageHtml(BK - 1) : ""}</div><div class="half rp">${pageHtml(BK)}</div>`;
+  b.className = `book ${BK ? "open" : ""}`; bookNav();
+}
+function bookNav() {
+  const k = one(BK), last = 8, tab = [["Bìa", 0], ["Thông tin", 1], ["Miền Bắc", 3], ["Miền Trung", 5], ["Miền Nam", 7]], cur = tab.filter(t => one(t[1]) <= k).at(-1);
+  $("#bnav").innerHTML = `<button class="btn alt" data-turn="-1" ${k ? "" : "disabled"}>Trang trước</button><div class="btabs">${tab.map(t => `<button data-page="${t[1]}" ${t === cur ? 'aria-current="page"' : ""}>${t[0]}</button>`).join("")}</div><button class="btn alt" data-turn="1" ${k < last ? "" : "disabled"}>Trang sau</button>`;
+  $("#under").innerHTML = under();
+}
+// Lật tới trang k: tờ giấy quay quanh gáy, mặt trước là trang cũ, mặt sau là trang mới.
+function flipTo(k) {
+  clearTimeout(openT); if (FLIP) { FLIP(); }
+  k = Math.max(0, Math.min(8, one(k))); const from = one(BK), b = $("#book"); if (!b || k === from) return;
+  const fwd = k > from, w = wide(); CARD = null; BK = k;
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) { setBook(); return stampDone(); }
+  const L = b.querySelector(".lp"), R = b.querySelector(".rp"), leaf = document.createElement("div"), html = x => w && x === 0 ? "" : pageHtml(w ? x - 1 : x);
+  const front = fwd ? pageHtml(from) : w ? html(from) : pageHtml(k), back = w ? (fwd ? html(k) : pageHtml(k)) : `<div class="sheet paper"></div>`;
+  leaf.className = `leaf ${fwd ? "fwd" : "bwd"} ${w ? "two" : "one"}`; leaf.inert = true; leaf.setAttribute("aria-hidden", "true");
+  leaf.innerHTML = `<div class="fc">${front}</div><div class="fc bk">${back}</div>`;
+  if (fwd) R.innerHTML = pageHtml(k); else if (w) L.innerHTML = html(k);
+  b.append(leaf); b.classList.toggle("open", k > 0); bookNav();
+  const T = setTimeout(() => FLIP?.(), 1000);
+  FLIP = () => { clearTimeout(T); leaf.remove(); setBook(); stampDone(); };
+}
+const stampDone = () => { if (NEW != null && Math.ceil(pageOf(NEW) / (wide() ? 2 : 1)) === Math.ceil(BK / (wide() ? 2 : 1))) { const i = NEW; setTimeout(() => { if (NEW === i) NEW = null; }, 1400); } };
+let tx = null;
+main.addEventListener("touchstart", e => { tx = e.target.closest("#book") ? e.touches[0].clientX : null; }, { passive: true });
+main.addEventListener("touchend", e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(d) > 50) flipTo(one(BK) + (d < 0 ? 1 : -1) * (wide() ? 2 : 1)); }, { passive: true });
+addEventListener("keydown", e => { if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && $("#book") && !e.target.closest("input,textarea,select")) flipTo(one(BK) + (e.key === "ArrowRight" ? 1 : -1) * (wide() ? 2 : 1)); });
+let wasWide = wide(); addEventListener("resize", () => { if (wasWide !== wide()) { wasWide = wide(); setBook(); } });
+const redoPass = sel => { const y = scrollY; FLIP?.(); passPage(true); scrollTo(0, y); $(sel)?.focus({ preventScroll: true }); };
 function goPin(i) {
   pin = i; const m = $(".me"); m.classList.remove("fly"); m.offsetWidth; m.classList.add("fly"); m.style.cssText = spot(i);
   main.querySelectorAll("[data-pin]").forEach(x => { const on = +x.dataset.pin === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
@@ -316,7 +370,7 @@ function finish() {
     return;
   }
   const id = Q.id.replace("-quiz", "");
-  if (/^t-vn-\d+-lt$/.test(id) && pc >= PASS && !(P.best[id] >= PASS)) HIT = id.split("-")[2] - 1 + "gold";
+  if (/^t-vn-\d+-lt$/.test(id) && pc >= PASS && !(P.best[id] >= PASS)) { HIT = id.split("-")[2] - 1 + "gold"; NEW = id.split("-")[2] - 1; }
   Q.was = P.best[id]; P.best[id] = Math.max(P.best[id] ?? 0, pc); save();
   if (pc >= PASS) confetti();
 }
@@ -463,7 +517,7 @@ function storyPage(sound) {
   if (S.mode === "-ta") return descPage(s);
   if (S.i >= s.p.length) {
     const br = s.e && (S.br || "a"), other = br === "a" ? "b" : "a";
-    const vi = S.id.startsWith("t-vn-") ? S.id.split("-")[2] - 1 : -1; if (vi >= 0 && P.best[S.id] == null) { P.best[S.id + "-day"] = Date.now(); HIT = vi + ""; }
+    const vi = S.id.startsWith("t-vn-") ? S.id.split("-")[2] - 1 : -1; if (vi >= 0 && P.best[S.id] == null) { P.best[S.id + "-day"] = Date.now(); HIT = vi + ""; NEW = vi; }
     if (P.best[S.id] == null || (br && !seen(S.id, br))) { P.best[S.id] = 100; if (br) P.best[`${S.id}-end-${br}`] = 100; save(); }
     if (sound) confetti();
     const at = storyIds.indexOf(S.id), nx = at < 0 ? null : storyIds[at + 1];
@@ -675,8 +729,10 @@ main.addEventListener("click", e => {
   else if (d.line) { const n = +d.line; if (n === 0) { const run = S.film, c = S; S.ok[S.i] = true; S.miss = []; storyPage(); calm(true); const p = storyOf(S.id).p[S.i]; readOut(linesOf(p, true).slice(-1)).then(ok => { if (run && ok && S === c && c.film === run) film(); }); $("[data-go='1']").focus({ preventScroll: true }); $(".stage").scrollIntoView({ block: "nearest" }); } else { if (!S.miss.includes(n)) S.miss.push(n); else S.miss = [...S.miss.filter(x => x !== n), n]; storyPage(); calm(); } }
   else if (d.pin) goPin(+d.pin);
   else if (d.card) { CARD = CARD === +d.card ? null : +d.card; redoPass(`[data-card="${d.card}"]`); if (CARD != null) $(".cdet")?.scrollIntoView({ block: "nearest" }); }
+  else if (d.turn) { const f = document.activeElement === b; flipTo(one(BK) + d.turn * (wide() ? 2 : 1)); if (f && !b.isConnected) ($(`#bnav [data-turn="${d.turn}"]:not([disabled])`) || $("#bnav .btabs button")).focus({ preventScroll: true }); }
+  else if (d.page) { flipTo(+d.page); $("#bnav [aria-current]")?.focus({ preventScroll: true }); }
   else if (d.guess) { const g = +d.guess; if (g === RID.at) RID.ok = true; else RID.no.push(g); redoPass(RID.ok ? ".ridl .btn" : ".ridl .opts button:not([disabled])"); if (RID.ok) speak(VN[g].p[0].cap[0]); }
-  else if ("depart" in d) { hush(); P.best["trip-open"] = 100; save(); passPage(); scrollTo(0, 0); $("h1").focus({ preventScroll: true }); }
+  else if ("depart" in d) { hush(); P.best["trip-open"] = 100; save(); passPage(true); scrollTo(0, 0); $("h1").focus({ preventScroll: true }); openT = setTimeout(() => { if (!BK) flipTo(1); }, 500); }
   else if ("make21" in d) { location.hash = "truyen"; setTimeout(() => $("#maker")?.scrollIntoView(), 120); }
   else if ("openread" in d) speak(TRIP.open.flatMap(p => [{ text: p.cap[0], voice: "buttery" }, ...p.say.map(x => ({ text: x[1], voice: VOICE[x[0]] || "airy" }))]));
   else if (d.fork) { S.br = d.fork; S.ok[S.i] = true; const run = S.film; storyPage(); calm(true); const c = S; readOut(linesOf(storyOf(S.id).p[S.i], true).slice(-1)).then(ok => { if (run && ok && S === c && c.film === run) film(); }); if (!run) $("[data-go='1']").focus({ preventScroll: true }); $(".stage").scrollIntoView({ block: "nearest" }); }
