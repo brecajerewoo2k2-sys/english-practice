@@ -33,3 +33,6 @@
 .fog{animation:fogm 14s ease-in-out infinite alternate}@keyframes fogm{from{transform:translateX(-60px)}to{transform:translateX(70px)}}
 .burst{transform-box:fill-box;transform-origin:0 60%;animation:burst 1.8s ease-in-out infinite}@keyframes burst{0%,100%{transform:scale(.25);opacity:0}30%,75%{transform:scale(1);opacity:1}50%{transform:scale(1.1,.9)}}
 .glow{animation:glow .7s ease-in-out infinite alternate}@keyframes glow{to{opacity:.55}}
+.fall path{animation:fall .7s linear infinite}@keyframes fall{to{stroke-dashoffset:-26}}
+.cable{animation:cable 16s ease-in-out infinite alternate}@keyframes cable{to{transform:translate(260px,24px)}}
+.birdf{animation:birdf 13s linear infinite}@keyframes birdf{from{transform:translate(-60px,150px)}to{transform:translate(460px,96px)}}

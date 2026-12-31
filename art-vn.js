@@ -60,7 +60,7 @@ const HI = { egg: ["egg coffee", "/eɡ ˈkɔːfi/", "cà phê trứng"], banhmi:
 function build(bg, c, fore = []) {
   const f = [].concat(fore), hot = [], add = h => { if (h && h[3] >= 28 && h[3] <= 372 && h[4] >= 112 && h[4] <= 312 && !hot.some(q => q[0] === h[0] || Math.hypot(q[3] - h[3], q[4] - h[4]) < 62)) hot.push(h); };
   const ppl = c.map(([n, x, r = "down", m = "smile", it = "", o = {}]) => {
-    const flip = o.flip ?? x > 205, s = o.s || .92, y = o.y || (f.includes("boat") || f.includes("kayak") ? 300 : 325), a = ARMS[r] || ARMS.down;
+    const flip = o.flip ?? x > 205, s = o.s || .92, y = o.y || (f.includes("boat") || f.includes("kayak") || f.includes("basket") ? 300 : 325), a = ARMS[r] || ARMS.down;
     if (HI[it]) add([...HI[it], Math.round(x + (flip ? -1 : 1) * s * a[2]), Math.round(y + s * a[3] - 8)]);
     return who(n, { m, r: ARMS[r] ? r : "down", item: typeof PR[it] === "string" ? PR[it] : it === "pan" ? PR.pan(0) : "", ...o, at: [x, y], flip });
   });
