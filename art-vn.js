@@ -66,5 +66,5 @@ function build(bg, c, fore = []) {
   });
   // Từ của bối cảnh: chỉ giữ khi không bị người che.
   for (const b of [...f, ...[].concat(bg)]) for (const h of HB[b] || []) if (!c.some(p => Math.abs(p[1] - h[3]) < 34 && h[4] > 112 && h[4] < (f.includes(b) ? 262 : 330))) add(h);
-  return { a: [...[].concat(bg), ...ppl, ...f.map(x => typeof PR[x] === "string" ? PR[x] : x)], hot: hot.slice(0, 3) };
+  return { bg: [].concat(bg)[0], a: [...[].concat(bg), ...ppl, ...f.map(x => typeof PR[x] === "string" ? PR[x] : x)], hot: hot.slice(0, 3) };
 }
