@@ -1,0 +1,117 @@
+// Bài tập cho 12 món theo ba miền: mỗi món 8 câu, 8 dạng. Đáp án đúng luôn đứng đầu; trang tự xáo khi hiển thị.
+Object.assign(EX, (() => {
+  const M = (pairs, e) => ({ k: "match", q: "Ghép cụm từ với nghĩa", pairs, e }), C = (p, g, e) => ({ k: "cloze", p, g, e });
+  const E = (s, w, fix, e) => ({ k: "err", s, i: s.split(" ").findIndex(x => x.replace(/[.,?!]/g, "") === w), fix, e });
+  const W = (q, root, a, e) => ({ k: "wf", q, root, a: [].concat(a), e }), K = (s1, key, q, a, e) => ({ k: "kwt", s1, key, q, a: [].concat(a), e });
+  const R = (say, o, e) => ({ k: "reply", say, o, e }), O = (s, vi, e, alt) => ({ k: "order", s, vi, e, alt }), L = (say, q, o, e) => ({ k: "listen", say, q, o, e }), D = (say, e) => ({ k: "dict", say, e });
+  return {
+chaca: [
+  M([["dill", "thì là"], ["sizzle", "kêu xèo xèo"], ["stir", "đảo, khuấy"], ["scallion", "hành lá"]], "Người Mỹ gọi hành lá là scallion hoặc green onion."),
+  C("There is only ___ dish here, so you don't need ___ menu. Would you like ___ it yourself?", [["one", "first", "once"], ["a", "an", "some"], ["to cook", "cooking", "cook"]], "Would like + to + động từ."),
+  E("Could you doing it for me, please?", "doing", "do", "Could you + động từ nguyên mẫu."),
+  R("Would you like to cook it yourself?", ["Sure! What do I do first?", "Yes, I cook yesterday.", "I like you, too.", "It is a kitchen."], "Sure! là cách nhận lời thân thiện."),
+  W("I ate lunch in a ___ old restaurant.", "FAME", "famous", "Cần tính từ trước danh từ: famous."),
+  O("Could I see the menu, please?", "Cho tôi xem thực đơn được không?", "Could I + động từ: xin phép lịch sự."),
+  L("The fish comes out first, and it's very hot, so please don't touch the pan. When you smell the dill, it's ready. That's about two minutes.", "Khi nào thì ăn được?", ["Khi ngửi thấy mùi thì là", "Khi chảo nguội", "Sau mười phút", "Ngay khi cá được dọn ra"], "When + hiện tại đơn: khi..."),
+  D("Do you have anything for dessert?", "Anything trong câu hỏi: có gì... không.")],
+banhcuon: [
+  M([["thin", "mỏng"], ["layer", "lớp"], ["tear", "làm rách"], ["on purpose", "cố ý"]], "Tear đọc /ter/ là xé, đọc /tɪr/ là nước mắt."),
+  C("Leo would ___ watch than cook. He ate seven ___, and then Hoa stopped ___.", [["rather", "prefer", "like"], ["plates", "plate", "plate of"], ["counting", "to counting", "counted"]], "Would rather + động từ + than. Stop + V-ing: thôi không làm nữa."),
+  E("I'd love try it!", "love", "love to", "I'd love to + động từ."),
+  R("Are you doing that on purpose?", ["No, it was an accident!", "Yes, I am purpose.", "It's on the table.", "I do it tomorrow."], "It was an accident: tôi lỡ tay, vô ý."),
+  K("This rice sheet is as thin as paper. Paper is thin, too.", "JUST", "The rice sheet is ___ paper.", ["just as thin as"], "Just as + tính từ + as: cũng... y như."),
+  O("How many plates did I have?", "Tôi ăn mấy dĩa rồi?", "How many + danh từ số nhiều + did + chủ ngữ + động từ."),
+  L("Pour a small spoonful of batter on the cloth. Spread it out, put the lid on, and wait thirty seconds. If you wait a minute, it gets too soft.", "Nên đợi bao lâu?", ["30 giây", "13 giây", "Một phút", "Ba phút"], "Thirty nhấn âm đầu, thirteen nhấn âm sau."),
+  D("I'd rather watch and eat.", "Would rather + động từ nguyên mẫu, không có to.")],
+bunrieu: [
+  M([["pound", "giã"], ["strain", "lọc"], ["shell", "vỏ, mai"], ["that's a relief", "nhẹ cả người"]], "Pound cũng là đơn vị cân, khoảng 0,45 kg."),
+  C("Emma ___ for the crab for five minutes, but she couldn't ___ it. She had been eating it ___ along.", [["looked", "looks", "watched"], ["find", "found", "finding"], ["all", "every", "whole"]], "Look for: tìm. All along: suốt từ đầu tới giờ."),
+  E("That sounds a lot of work.", "sounds", "sounds like", "Sound + tính từ, nhưng sound like + danh từ."),
+  R("I spent two hours making this soup.", ["Wow, that sounds like a lot of work.", "Two hours is my name.", "You are making spend.", "Yes, I did it."], "Ghi nhận công sức trước là cách khen rất được lòng."),
+  W("I don't eat shrimp. I had an allergic ___ to it once.", "REACT", "reaction", "React là động từ, reaction là danh từ."),
+  O("How long does it take you?", "Bạn làm mất bao lâu?", "How long does it take + người: ai đó mất bao lâu."),
+  L("People often ask me where the crab is. Well, I use about thirty tiny crabs for one pot, but I strain out the shells, so you only taste them.", "Vì sao khách không nhìn thấy cua?", ["Vì vỏ cua đã được lọc bỏ", "Vì quán hết cua", "Vì cua được để riêng", "Vì khách ăn hết rồi"], "Strain out: lọc bỏ."),
+  D("Could I have another one, please?", "Another one: thêm một cái, một phần nữa.")],
+xoi: [
+  M([["in a hurry", "đang vội"], ["nap", "giấc ngủ ngắn"], ["leaf", "chiếc lá"], ["starving", "đói lả"]], "Số nhiều của leaf là leaves."),
+  C("Ben was late, ___ he bought sticky rice. It only ___ ten seconds. But he ate too ___, and he got sleepy.", [["so", "because", "but"], ["took", "takes", "spent"], ["much", "many", "more"]], "It takes + thời gian. Ate too much: ăn quá nhiều."),
+  E("The meeting start at nine o'clock.", "start", "starts", "Lịch cố định dùng hiện tại đơn. The meeting là số ít nên thêm s."),
+  R("Small or large?", ["Large, please.", "I'm small.", "Yes, please.", "It's Tuesday."], "Câu hỏi chọn một trong hai thì không trả lời yes."),
+  K("Breakfast took Ben ten seconds to buy.", "SPENT", "Ben ___ buying breakfast.", ["spent ten seconds", "spent 10 seconds"], "Spend + thời gian + V-ing."),
+  O("What smells so good in here?", "Ở đây có mùi gì mà thơm vậy?", "What làm chủ ngữ nên không cần trợ động từ."),
+  L("Good morning, everyone. The nine o'clock meeting is now at nine thirty, in the small room on the second floor. You have time for breakfast.", "Mấy giờ họp?", ["9 giờ 30", "9 giờ", "9 giờ 13", "2 giờ"], "Is now at...: giờ đổi thành..."),
+  D("Are you with us?", "Câu hỏi nhẹ nhàng khi ai đó mất tập trung trong cuộc họp.")],
+bunbohue: [
+  M([["lemongrass", "sả"], ["tender", "mềm (thịt)"], ["a few drops", "vài giọt"], ["show off", "ra vẻ, khoe tài"]], "Tender dùng cho thịt mềm, soft dùng cho bánh, gối, giọng nói."),
+  C("Priya grew ___ on spicy food. She said it was no problem, but her face ___ red after only a ___ spoonfuls.", [["up", "on", "out"], ["turned", "made", "did"], ["few", "little", "much"]], "Grow up: lớn lên. Turn + màu: chuyển sang màu. A few + đếm được."),
+  E("The soup is more spicier than it looks.", "more", "bỏ more: spicier", "Spicier đã là so sánh hơn, không thêm more."),
+  R("Careful, it's really spicy.", ["Thanks for the warning. Just a little, please.", "Yes, I am spicy.", "I will careful it.", "You're welcome."], "Thanks for the warning: cảm ơn đã nhắc."),
+  W("Be careful with that bowl. It's very ___.", "HEAT", "hot", "Heat là danh từ, sức nóng. Hot là tính từ, vừa là nóng vừa là cay."),
+  O("I grew up on spicy food.", "Tôi ăn đồ cay từ nhỏ tới lớn.", "Grow up on + món: lớn lên nhờ ăn món đó."),
+  L("We have three levels. One is mild, two is medium, and three is Hue style. Most visitors say two and then ask for more water.", "Đa số du khách chọn mức nào?", ["Mức 2, cay vừa", "Mức 1, không cay", "Mức 3, kiểu Huế", "Họ không ăn ớt"], "Mild, medium, hot: ba mức cay hay gặp ở Mỹ."),
+  D("It's stronger than it looks.", "So sánh hơn + than it looks: hơn vẻ bề ngoài.")],
+miquang: [
+  M([["peanut", "đậu phộng"], ["crunchy", "giòn rụm"], ["hardly any", "gần như không có"], ["be supposed to", "đáng lẽ phải"]], "Hardly mang nghĩa phủ định nên không dùng thêm not."),
+  C("There is hardly ___ broth in the bowl. It's ___ to be like that. Just ___ everything together.", [["any", "no", "some"], ["supposed", "suppose", "supposing"], ["mix", "mixes", "mixing"]], "Hardly any, không nói hardly no. Be supposed to."),
+  E("Excuse me, could I to get more broth?", "to", "bỏ to: could I get", "Sau could là động từ nguyên mẫu, không có to."),
+  R("Is it supposed to be this dry?", ["Yes, that's how we serve it here.", "I suppose you are dry.", "Yes, it's raining.", "No, I'm not supposed."], "That's how + câu: chúng tôi làm như vậy đó."),
+  K("There is almost no broth in this bowl.", "HARDLY", "There is ___ in this bowl.", ["hardly any broth"], "Almost no = hardly any."),
+  O("That's how it's supposed to be.", "Nó vốn phải như vậy.", "That's how + mệnh đề."),
+  L("First put the greens in the bowl, then the noodles, then just half a cup of broth. The cracker goes on last, so it stays crunchy.", "Vì sao cho bánh tráng sau cùng?", ["Để nó còn giòn", "Để tô đẹp hơn", "Vì nó nặng", "Vì nó nóng"], "Stay + tính từ: giữ nguyên trạng thái."),
+  D("Should I mix it all together?", "Should I...?: tôi có nên... không?")],
+banhbeo: [
+  M([["saucer", "dĩa, chén nhỏ"], ["tiny", "bé xíu"], ["way too many", "quá nhiều"], ["the bill", "hóa đơn"]], "Way đứng trước too để nhấn mạnh, dùng khi nói chuyện thân mật."),
+  C("Twenty plates? That's way too ___! OK, let's ___ it thirty. There is only one ___ on each plate.", [["many", "much", "lot"], ["make", "making", "to make"], ["bite", "biting", "bitten"]], "Plates đếm được nên dùng many. Let's + động từ nguyên mẫu."),
+  E("These plates is so tiny!", "is", "are", "These plates là số nhiều."),
+  R("Shall we order twenty more?", ["Sounds good. Let's do it.", "We shall yesterday.", "Twenty is a number.", "No, I order you."], "Sounds good: đồng ý, tự nhiên và ngắn."),
+  W("I lost ___ after thirty plates.", "COUNTING", "count", "Lose count: đếm lộn, không nhớ số nữa."),
+  O("One bite each. Try it!", "Mỗi cái một miếng. Thử đi!", "Each đứng cuối: mỗi cái, mỗi người."),
+  L("One tray has nine plates, and it costs two dollars. If you order three trays, the third one is half price. So three trays are five dollars.", "Ba mâm giá bao nhiêu?", ["5 đô la", "6 đô la", "3 đô la", "9 đô la"], "Half price: nửa giá. Hai cộng hai cộng một là năm."),
+  D("Put them on my bill, please.", "Put it on my bill: tính vào hóa đơn của tôi.")],
+comga: [
+  M([["wait in line", "xếp hàng chờ"], ["side by side", "cạnh nhau"], ["recipe", "công thức nấu ăn"], ["for nothing", "công cốc"]], "Người Mỹ nói wait in line, người Anh nói queue."),
+  C("We have been waiting ___ an hour. There are only eight more people ___ go. The other shop has ___ line at all!", [["for", "since", "from"], ["to", "for", "will"], ["no", "any", "not"]], "For + khoảng thời gian. No line at all: không có hàng nào."),
+  E("Both shop are mine.", "shop", "shops", "Both + danh từ số nhiều."),
+  R("Table for two?", ["Yes, please. By the window, if possible.", "Yes, two tables is me.", "The table is brown.", "I'm two."], "If possible: nếu được. Thêm vào cho lịch sự."),
+  K("The two shops use one recipe.", "SAME", "The two shops use ___.", ["the same recipe", "the same one"], "Same luôn đi với the."),
+  O("Only eight more people to go.", "Chỉ còn tám người nữa thôi.", "Số lượng + to go: còn lại bao nhiêu."),
+  L("Hi, we're full right now, but a table for two will be ready in about fifteen minutes. If you leave your number, I'll text you.", "Khách nên làm gì để được báo?", ["Để lại số điện thoại", "Đứng chờ ngoài cửa", "Đặt bàn cho ngày mai", "Gọi lại sau 50 phút"], "Text ở đây là động từ: nhắn tin."),
+  D("Thanks, but we'll wait in line.", "Thanks, but...: từ chối mà vẫn dễ nghe.")],
+banhmi: [
+  M([["request", "yêu cầu, lời dặn"], ["cilantro", "rau mùi, ngò"], ["read it back", "đọc lại để xác nhận"], ["everything on it", "đầy đủ các thứ"]], "Người Mỹ gọi là cilantro, người Anh gọi lá này là coriander."),
+  C("Let me read that ___ to you. One with ___ chili, and two with everything ___ them.", [["back", "again back", "return"], ["no", "not", "none"], ["on", "at", "over"]], "Read back: đọc lại. No + danh từ. Everything on it."),
+  E("I'm getting lunch. Do anyone want something?", "Do", "Does", "Anyone đi với động từ số ít: Does anyone want...?"),
+  R("I'm going to get lunch. Any requests?", ["A banh mi, please. No cilantro.", "Yes, I request.", "I went to lunch.", "It's in the office."], "Nói món trước rồi dặn thêm: no + thứ không muốn."),
+  W("Thanks for the ___. Everything is correct.", "CONFIRM", "confirmation", "Confirm là động từ, confirmation là danh từ. Rất hay gặp trong email."),
+  O("This is exactly what I ordered.", "Đúng y món tôi gọi.", "Exactly what + mệnh đề: đúng cái mà..."),
+  L("OK, that's eleven banh mi. Four with no chili, one with no cilantro, and the rest with everything. Can you pick them up at eleven forty-five?", "Mấy ổ đầy đủ hết?", ["6", "11", "7", "4"], "The rest: phần còn lại. Mười một trừ bốn trừ một còn sáu."),
+  D("Let me read that back to you.", "Câu nên thuộc khi nhận đơn hàng hay ghi yêu cầu qua điện thoại.")],
+hutieu: [
+  M([["alley", "con hẻm"], ["cart", "xe đẩy"], ["neighbor", "hàng xóm"], ["on the side", "để riêng"]], "Neighbor là cách viết Mỹ, neighbour là cách viết Anh."),
+  C("Someone ___ knocking outside. It's the noodle seller. He usually ___ by at nine, and most people ___ the soup.", [["is", "are", "be"], ["comes", "come", "coming"], ["get", "gets", "getting"]], "Someone đi với số ít. Come by: ghé qua. Most people là số nhiều."),
+  E("What most people get here?", "most", "do most", "Câu hỏi hiện tại đơn cần trợ động từ: What do most people get?"),
+  R("Soup, or dry with soup on the side?", ["What do most people get?", "Yes, I am.", "The side is dry.", "It's raining outside."], "Không biết chọn gì thì hỏi món được gọi nhiều."),
+  K("Please don't put the soup in the noodles. Give it to me in another bowl.", "SIDE", "Could I have the soup ___, please?", ["on the side"], "On the side: để riêng. Dùng cho nước sốt, nước chấm, nước dùng."),
+  O("What time do you usually come by?", "Bạn thường ghé lúc mấy giờ?", "Usually đứng trước động từ chính."),
+  L("My grandfather walked these alleys for forty years. He never shouted. He just knocked two sticks together, and everybody knew it was time to eat.", "Ông báo cho mọi người bằng cách nào?", ["Gõ hai thanh vào nhau", "Rao thật to", "Bấm chuông", "Gõ cửa từng nhà"], "Never shouted: không bao giờ la, rao to."),
+  D("Dry, with the soup on the side.", "Kiểu gọi món rất tự nhiên ở Mỹ.")],
+banhtrang: [
+  M([["shake", "lắc"], ["chewy", "dai"], ["sour", "chua"], ["snack", "món ăn vặt"]], "Quá khứ của shake là shook."),
+  C("I ate this ___ day after school. You put everything in a bag, ___ it, and shake it. It's a ___ spicy.", [["every", "all", "each of"], ["close", "closing", "closed"], ["little", "few", "lot"]], "Every day: mỗi ngày. A little + tính từ: hơi."),
+  E("I forgot close the bag.", "forgot", "forgot to", "Forget to + động từ: quên làm gì."),
+  R("Spicy, sour, or both?", ["A little of both, please.", "Yes, both is good people.", "I'm sour, thanks.", "No, it isn't."], "A little of both: mỗi thứ một chút."),
+  W("Mixing it is easy. The ___ part is waiting.", "DIFFICULTY", "difficult", "Cần tính từ trước danh từ part: difficult."),
+  O("What's the chewy part?", "Phần dai dai là gì vậy?", "The + tính từ + part: cái phần..."),
+  L("It has rice paper, green mango, dried beef, and quail eggs. I can leave out the beef if you don't eat meat, but the price is the same.", "Nếu bỏ thịt bò thì giá thế nào?", ["Vẫn vậy", "Rẻ hơn", "Đắt hơn", "Miễn phí"], "Leave out: bỏ ra, không cho vào."),
+  D("Hold the bag and shake it.", "Hai động từ nguyên mẫu nối nhau: câu chỉ dẫn.")],
+cakho: [
+  M([["clay pot", "nồi đất"], ["keep the heat low", "để lửa nhỏ"], ["walk away", "bỏ đi"], ["thick", "sánh, đặc"]], "Thick là dày với sách, là sánh với nước sốt."),
+  C("Don't walk ___ from the pot. I burned three pots ___ I got it right. It takes ___ hour.", [["away", "off of", "out"], ["before", "until", "while"], ["an", "a", "one of"]], "Get it right: làm đúng. Hour có h câm nên dùng an."),
+  E("I'll calling you back in ten minutes.", "calling", "call", "Will + động từ nguyên mẫu."),
+  R("Hi, is this a good time to talk?", ["Not really. Can I call you back in ten minutes?", "Yes, time is good.", "I talk every day.", "It's ten o'clock."], "Not really: không tiện lắm. Rồi đề nghị giờ gọi lại."),
+  K("Mai will return her boss's call later.", "BACK", "Mai will ___ later.", ["call her boss back", "call back her boss"], "Call someone back: gọi lại cho ai."),
+  O("Something is burning in the kitchen.", "Có gì đó đang cháy trong bếp.", "Something đi với động từ số ít."),
+  L("Melt the sugar slowly. When it's the color of tea, add the fish. If it turns black, throw it away and start again. Everybody does that once.", "Khi nào thì cho cá vào?", ["Khi đường có màu như trà", "Khi đường chuyển đen", "Trước khi thắng đường", "Khi nước cạn"], "Throw it away: bỏ đi. Start again: làm lại."),
+  D("I'll call you back in ten minutes.", "Câu cần thuộc cho mọi cuộc gọi đến không đúng lúc.")]
+  };
+})());
