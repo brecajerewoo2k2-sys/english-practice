@@ -242,7 +242,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 
 /* Về quê ăn Tết */
 .tetb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center}.tetb h2 .mute{font-weight:400;font-size:.7em;margin-left:6px}
-.envs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:12px;margin:18px 0}.envs>*{background:none;border:0;padding:4px;border-radius:12px;cursor:pointer;display:block;min-height:0}.envs>[aria-pressed=true]{background:var(--bg);outline:2px solid var(--ink)}.env{display:block;width:100%;transition:transform .2s}.envs>*:hover .env{transform:translateY(-4px)}
+.envs{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:8px;margin:18px 0}.envs>*{background:none;border:0;padding:4px;border-radius:12px;cursor:pointer;display:block;min-height:0}.envs>[aria-pressed=true]{background:var(--bg);outline:2px solid var(--ink)}.env{display:block;width:100%;transition:transform .2s}.envs>*:hover .env{transform:translateY(-4px)}
 .wish{display:grid;grid-template-columns:130px minmax(0,1fr);gap:24px;align-items:center;max-width:760px}.wish p{margin:6px 0}
 .cards.tdays{grid-template-columns:repeat(5,minmax(0,1fr))}.tday{font-weight:600;margin:0 0 8px;font-size:15px}
 @media(max-width:1000px){.cards.tdays{grid-template-columns:repeat(3,minmax(0,1fr))}.envs{grid-template-columns:repeat(5,minmax(0,1fr))}}

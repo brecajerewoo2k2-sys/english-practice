@@ -1,4 +1,4 @@
-// Bài tập cho 10 truyện Tết: mỗi truyện 8 câu, 8 dạng. Đáp án đúng luôn đứng đầu; trang tự xáo khi hiển thị.
+// Bài tập cho 13 truyện Tết: mỗi truyện 8 câu, 8 dạng. Đáp án đúng luôn đứng đầu; trang tự xáo khi hiển thị.
 Object.assign(EX, (() => {
   const M = (pairs, e) => ({ k: "match", q: "Ghép cụm từ với nghĩa", pairs, e }), C = (p, g, e) => ({ k: "cloze", p, g, e });
   const E = (s, w, fix, e) => ({ k: "err", s, i: s.split(" ").findIndex(x => x.replace(/[.,?!]/g, "") === w), fix, e });
@@ -94,6 +94,33 @@ tet_road: [
   K("The old bag weighs five kilos. The new bag weighs ten kilos.", "TWICE", "The new bag is ___ the old one.", ["twice as heavy as"], "Twice as heavy as: nặng gấp đôi."),
   O("I packed a little food for the road.", "Mẹ gói chút đồ ăn đi đường.", "A little + danh từ không đếm được."),
   L("The noodles are on top. Eat those first. The fish sauce is in three bags, so it won't leak. And there's a letter from Grandma at the bottom. Open it when you see the sea.", "Khi nào thì mở thư của bà?", ["Khi thấy biển", "Khi ăn mì", "Khi tới nhà", "Khi vali bị ướt"], "At the bottom: dưới đáy. Leak: rỉ ra."),
-  D("Why does your bag smell like fish sauce?", "Smell like + danh từ: có mùi như.")]
+  D("Why does your bag smell like fish sauce?", "Smell like + danh từ: có mùi như.")],
+tet_wrap: [
+  M([["soak", "ngâm"], ["fold", "gấp"], ["tie", "buộc"], ["take turns", "thay phiên nhau"]], "Bốn động từ này dùng được cho hầu hết hướng dẫn làm bằng tay."),
+  C("First, ___ the rice all night. Then fold the leaves and tie them ___. The cakes boil ___ about ten hours.", [["soak", "soaking", "to soak"], ["tight", "tie", "tighten"], ["for", "since", "in the"]], "Câu hướng dẫn bắt đầu bằng động từ nguyên mẫu."),
+  E("Could you show me how fold the leaves?", "how", "how to", "Show me how to + động từ: chỉ tôi cách làm gì."),
+  R("How hard can it be?", ["Harder than it looks!", "It can hard be.", "I am very hard.", "Yes, it's a hat."], "Harder than it looks: khó hơn nhìn bên ngoài."),
+  W("Leaves, rice, beans, pork. The ___ part is making it square.", "HARD", "hardest", "Phần khó nhất: so sánh nhất với the."),
+  O("Is there enough water in the pot?", "Trong nồi còn đủ nước không?", "Enough + danh từ: đủ cái gì."),
+  L("Put two leaves on the table. Add rice, then beans, then two pieces of pork. Cover the pork with more beans and more rice. Fold everything up, and tie it.", "Lớp nào nằm ngay trên thịt heo?", ["Đậu xanh", "Nếp", "Lá", "Muối tiêu"], "Cover A with B: phủ B lên A."),
+  D("Fold the leaves and tie it tight.", "Tie it tight: ba chữ t liền nhau, đọc gọn và rõ.")],
+tet_gods: [
+  M([["used to watch", "từng hay xem"], ["report", "báo cáo"], ["strict", "nghiêm khắc"], ["ten out of ten", "mười trên mười"]], "Used to + động từ: thói quen cũ, giờ không còn."),
+  C("Families used to ___ the show every year, but it ___ after 22 years. Now Bin wants to ___ his own.", [["watch", "watching", "watched"], ["ended", "ends up", "was end"], ["make", "do of", "making"]], "Used to + động từ nguyên mẫu. Make a show: làm một chương trình."),
+  E("We used to watching it every year.", "watching", "watch", "Used to + động từ nguyên mẫu. Be used to mới đi với V-ing."),
+  R("Why don't we make our own show?", ["Great idea! Who plays the king?", "Because we don't.", "Why is a show?", "It was on Monday."], "Why don't we...? là lời rủ, không phải câu hỏi lý do."),
+  K("The family watched it every year, but now they don't.", "USED", "The family ___ it every year.", ["used to watch"], "Used to + động từ: đã từng, giờ không còn."),
+  O("The Wi-Fi was down for two days.", "Wi-Fi bị mất hai ngày.", "Be down: hỏng, mất kết nối. Rất hay gặp trong IT."),
+  L("Good evening, Your Majesty. Here is my report. Traffic was bad in the first half of the year. In the second half, it was worse. My plan for next year is to stay home.", "Kế hoạch năm sau của Táo là gì?", ["Ở nhà", "Xây thêm đường", "Mua xe mới", "Báo cáo lại"], "Bad, worse, worst: tệ, tệ hơn, tệ nhất."),
+  D("So, how did we do this year?", "Câu hỏi kết quả, dùng được cả khi tổng kết công việc cuối năm.")],
+tet_sparks: [
+  M([["downtown", "khu trung tâm"], ["packed", "chật kín người"], ["a better spot", "chỗ tốt hơn"], ["rooftop", "sân thượng"]], "Go downtown, không nói go to downtown."),
+  C("The fireworks ___ at midnight. The square was packed, so they looked ___ a better spot. Leo couldn't see a ___.", [["start", "starts", "starting"], ["for", "at", "after"], ["thing", "think", "things"]], "Fireworks số nhiều nên động từ là start."),
+  E("What time does the fireworks start?", "does", "do", "Fireworks số nhiều: What time do the fireworks start?"),
+  R("I can't see a thing from here.", ["Let's look for a better spot.", "The thing is here.", "Yes, you can a thing.", "I see you tomorrow."], "Let's + động từ: đưa ra giải pháp cùng làm."),
+  W("The fireworks lit up the sky. It was a ___ night.", "BEAUTY", "beautiful", "Trước danh từ night cần tính từ: beautiful."),
+  O("You can see the whole city!", "Thấy hết cả thành phố!", "The whole + danh từ số ít: toàn bộ."),
+  L("If you're driving downtown tonight, please don't. The streets around the square will be closed from nine p.m. to one a.m. You can walk, or take the bus.", "Đường quanh quảng trường mở lại lúc nào?", ["1 giờ sáng", "9 giờ tối", "Nửa đêm", "Sáng hôm sau"], "From ... to ...: từ ... tới ..."),
+  D("That one looks like a flower!", "Look like + danh từ: trông giống như.")]
   };
 })());
