@@ -773,6 +773,12 @@ addEventListener("keydown", e => {
 });
 // Giữ bài đang làm khi trang được cập nhật.
 const boot = d => { if (d?.Q?.items) Q = d.Q; if (d?.R?.id) R = d.R; if (d?.S?.id) S = { ...d.S, busy: false, film: null }; if (d?.C?.id) C = { ...d.C, busy: false }; route(); };
+// Nút toàn màn hình: chỉ hiện khi nơi mở trang cho phép.
+if (document.fullscreenEnabled) {
+  const f = $("#full"); f.hidden = false;
+  f.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { f.hidden = true; note("Ở đây không mở toàn màn hình được. Bạn mở link trong tab mới rồi bấm F11 nhé."); });
+  document.addEventListener("fullscreenchange", () => f.textContent = document.fullscreenElement ? "Thu nhỏ" : "Toàn màn hình");
+}
 window.claude?.hot?.snapshot?.(() => ({ Q, R, C, S }));
 if (window.claude?.hot?.ready) claude.hot.ready(boot); else boot(window.claude?.hot?.data);
 }
