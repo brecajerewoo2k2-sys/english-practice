@@ -50,7 +50,7 @@ const PACKS = {}, AU = new Audio(), pack = f => PACKS[f] ??= fetch(`voice/${f}.j
 addEventListener("click", () => { if (AU.src) return; AU.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="; AU.play().catch(() => {}); }, { capture: true, once: true });
 async function clipsOf(list) {
   if (list.some(x => x.who == null)) return null;
-  for (const f of S ? /^t-/.test(S.id) ? [S.id] : [] : KB ? ["cook", "trip"] : ["trip", "cook"]) { const p = await pack(f), c = list.map(x => p[x.who + "|" + x.text]); if (c.every(Boolean)) return c; }
+  for (const f of S ? /^t-/.test(S.id) ? /^t-tet-/.test(S.id) ? [S.id, "trip"] : [S.id] : [] : KB ? ["cook", "trip"] : ["trip", "cook"]) { const p = await pack(f), c = list.map(x => p[x.who + "|" + x.text]); if (c.every(Boolean)) return c; }
   return null;
 }
 let endClip = null;
@@ -60,7 +60,7 @@ const playClip = (c, slow) => new Promise(done => {
   AU.src = "data:audio/mpeg;base64," + c; AU.playbackRate = slow ? .72 : 1; AU.play().catch(() => done(false));
 });
 // Khi không có tiếng thu sẵn: chọn giọng máy theo nam nữ, chỉnh cao thấp theo tuổi.
-const CAST = { "": ["m", 1], Mai: ["f", 1.1], Emma: ["f", 1.2], Linh: ["f", 1.3], Thu: ["f", 1.05], Priya: ["f", 1], Hlan: ["f", 1.15], May: ["f", .95], Dana: ["f", .92], Clerk: ["f", 1], Hoa: ["f", .85], Bay: ["f", .75], Grandma: ["f", .6, .8], Ben: ["m", 1.15], Leo: ["m", 1.3], Nam: ["m", 1], Chef: ["m", .85], Crew: ["m", 1.05], Boss: ["m", .65], Dale: ["m", .75] };
+const CAST = { "": ["m", 1], Mai: ["f", 1.1], Emma: ["f", 1.2], Linh: ["f", 1.3], Thu: ["f", 1.05], Priya: ["f", 1], Hlan: ["f", 1.15], May: ["f", .95], Dana: ["f", .92], Clerk: ["f", 1], Hoa: ["f", .85], Bay: ["f", .75], Grandma: ["f", .6, .8], Ben: ["m", 1.15], Leo: ["m", 1.3], Nam: ["m", 1], Chef: ["m", .85], Crew: ["m", 1.05], Boss: ["m", .65], Dale: ["m", .75], Mangoo: ["f", 1.35], Mom: ["f", .88], Lan: ["f", 1.02], Bin: ["f", 1.7], Dad: ["m", .8] };
 const FEM = /female|samantha|zira|aria|jenny|ava\b|allison|susan|michelle|joanna|victoria|flo\b|shelley|sandy|nicky/i, MAL = /\bmale|david|mark\b|guy\b|alex\b|fred\b|tom\b|aaron|christopher|eric\b|roger|steffan|andrew|brian|reed|rocko|eddy|evan|nathan/i;
 function machine(u, who, vs) {
   const us = vs.filter(v => /^en[-_]US/i.test(v.lang)), en = us.length ? us : vs.filter(v => /^en/i.test(v.lang)); if (en[0]) u.voice = en[0];
@@ -159,7 +159,7 @@ function nextLesson() {
   for (const l of LEVELS.slice(LEVELS.indexOf(lvl(P.level)))) for (const id of lessonIds(l)) if (!(P.best[id] >= PASS)) return id;
   return null;
 }
-const lessonOf = id => { const [a, n, m, z] = id.split("-"); if (z === "lt") { const v = n === "vn" ? VN[m - 1] : n === "eat" && EAT[m - 1]; return v && { t: `Bài tập ${v.place || v.dish}`, q: EX[v.id] }; } return a === "w" ? TRACKS.find(t => t.id === n)?.units[m - 1] : lvl(a)?.lessons[n - 1]; };
+const lessonOf = id => { const [a, n, m, z] = id.split("-"); if (z === "lt") { const v = n === "vn" ? VN[m - 1] : n === "eat" ? EAT[m - 1] : n === "tet" && TETS[m - 1]; return v && { t: `Bài tập ${v.place || v.dish || v.t}`, q: EX[v.id] }; } return a === "w" ? TRACKS.find(t => t.id === n)?.units[m - 1] : lvl(a)?.lessons[n - 1]; };
 const workIds = TRACKS.flatMap(t => t.units.map((_, i) => `w-${t.id}-${i + 1}`));
 const homeOf = id => id.startsWith("w-") ? "cong-viec" : id.slice(0, 2);
 const me = s => s.g ? s.r.lines[1][0] : "You"; // vai của người học trong hội thoại
@@ -171,7 +171,7 @@ function home() {
     <h1 tabindex="-1">Chào ${esc(PROFILE.name)}, hôm nay lên tầng mấy?</h1>
     <p>Đọc truyện tranh, luyện hội thoại công việc, hoặc chọn một tầng để học nền tảng từ A1 đến C1.</p>
     <p class="mine">${mine ? `Level của bạn: ${mine.id.toUpperCase()}, ${mine.name.toLowerCase()}` : "Chưa biết Level của bạn. Làm 10 câu để trang gợi ý tầng bắt đầu."}</p>
-    <div class="acts"><a class="btn" href="#ho-chieu">${ROUTE.some(has) ? `Hành trình: ${ROUTE.filter(has).length}/20 tem` : "Đi du lịch, sưu tập tem"}</a><a class="btn alt" href="#am-thuc">${EAT.some((_, i) => done(i)) ? `Sổ bếp: ${EAT.filter((_, i) => done(i)).length}/12 tem` : "Đi ăn, sưu tập tem"}</a><a class="btn alt" href="#${nw || "cong-viec"}">${nw ? "Hội thoại: " + lessonOf(nw).t : "Luyện hội thoại công việc"}</a>${mine ? (nx ? `<a class="btn alt" href="#${nx}">Học tiếp: ${lessonOf(nx).t}</a>` : "") + `<a class="btn alt" href="#xep-level">Xếp lại Level</a>` : `<a class="btn alt" href="#xep-level">Làm bài xếp Level</a>`}</div>${mascot()}
+    <div class="acts"><a class="btn" href="#ho-chieu">${ROUTE.some(has) ? `Hành trình: ${ROUTE.filter(has).length}/20 tem` : "Đi du lịch, sưu tập tem"}</a><a class="btn alt" href="#am-thuc">${EAT.some((_, i) => done(i)) ? `Sổ bếp: ${EAT.filter((_, i) => done(i)).length}/${EAT.length} tem` : "Đi ăn, sưu tập tem"}</a><a class="btn alt" href="#${nw || "cong-viec"}">${nw ? "Hội thoại: " + lessonOf(nw).t : "Luyện hội thoại công việc"}</a>${mine ? (nx ? `<a class="btn alt" href="#${nx}">Học tiếp: ${lessonOf(nx).t}</a>` : "") + `<a class="btn alt" href="#xep-level">Xếp lại Level</a>` : `<a class="btn alt" href="#xep-level">Làm bài xếp Level</a>`}</div>${mascot()}
    </div><div><div class="tower"><div class="shaft"><div class="car" style="--f:${f}"><b>${up[f].id.toUpperCase()}</b></div></div><div>${up.map((l, i) =>
     `<a class="floor" href="#${l.id}" data-f="${i}">${scene(l.id)}<span><b class="code">${l.id.toUpperCase()}</b>${l.name}<br>${passed(l)}/${l.lessons.length} bài đạt</span></a>`).join("")}</div></div><div class="ground"></div></div></div></section>${storyBand(true)}${workBand()}`;
 }
@@ -187,9 +187,9 @@ const storyOf = (id, b = S?.id === id && S.br) => {
   return { ...s, p: [s.p[0], { ...s.p[1], ch: { who: f.who, q: f.q, vi: o[1], o: [[o[0], o[2]]], fork: f.o } }, ...s.e[b]] };
 };
 const card = id => { const s = storyOf(id), has = k => P.best[id + k] != null; return `<a class="card" href="#${id}"><span class="pic still">${art(s.p[has("") ? 3 : 0].a)}</span><b>${s.t}</b><span class="mute" lang="en">${s.en}</span><span class="tags"><i>${s.lv}</i>${s.e ? `<i>2 kết</i>` : ""}${[["", "Đọc"], ...(hasEx(id) ? [["-lt", "Bài tập"]] : []), ["-nghe", "Nghe chép"], ["-ta", "Tả tranh"]].map(([k, t]) => `<i class="${has(k) ? "done" : ""}">${t}${has(k) ? " ✓" : ""}</i>`).join("")}</span></a>`; };
-const others = TOPICS.filter(t => t.id !== "vn" && t.id !== "eat");
+const others = TOPICS.filter(t => !["vn", "eat", "tet"].includes(t.id));
 const exBand = () => `<section class="band"><div class="in"><h2>Bài tập theo điểm đến</h2><p class="mute">Mỗi nơi 8 câu: ghép từ, điền chỗ trống, tìm lỗi, đáp lời, viết lại câu, xếp câu, nghe hiểu, nghe chép.</p><div class="tracks">${[0, 1].map(c => `<div>${ROUTE.slice(c * 10, c * 10 + 10).map(i => row(`${vid(i)}-lt-quiz`, VN[i].place, `${VN[i].lv}. ${VN[i].t}`)).join("")}</div>`).join("")}</div></div></section>`;
-const storyBand = one => `${mapBand()}${foodBand(one)}<section class="band"><div class="in"><div class="head"><h2>${one ? "Truyện theo chủ đề" : "Các chủ đề khác"}</h2>${one ? `<a href="#truyen">Xem cả ${storyIds.length} truyện</a>` : ""}</div>${one
+const storyBand = one => `${mapBand()}${tetBand()}${foodBand(one)}<section class="band"><div class="in"><div class="head"><h2>${one ? "Truyện theo chủ đề" : "Các chủ đề khác"}</h2>${one ? `<a href="#truyen">Xem cả ${storyIds.length} truyện</a>` : ""}</div>${one
   ? `<div class="cards">${others.map(t => card(t.s.map((_, i) => `t-${t.id}-${i + 1}`).find(id => P.best[id] == null) || `t-${t.id}-1`)).join("")}</div>`
   : others.map(t => `<h3 class="topic">${t.name}</h3><div class="cards two">${t.s.map((_, i) => card(`t-${t.id}-${i + 1}`)).join("")}</div>`).join("")}</div></section>`;
 // Bản đồ. Đường viền giản lược từ dữ liệu Natural Earth.
@@ -204,7 +204,8 @@ const nudge = { danang: "0,-9px", hoian: "0,12px", saigon: "48px,-19px", chaudoc
 const ROUTE = ["hagiang", "sapa", "caobang", "hanoi", "halong", "ninhbinh", "phongnha", "hue", "danang", "hoian", "quynhon", "taynguyen", "nhatrang", "dalat", "muine", "vungtau", "saigon", "chaudoc", "cantho", "phuquoc"].map(k => VN.findIndex(s => s.id === k));
 const guide = i => { const g = GUIDE[VN[i].id]; return `<h3>Đi đâu chơi ở ${VN[i].place}</h3><ul>${g.l.map(([n, e, v]) => `<li><p class="gn">${spk(`${n}. ${e}`)}<b lang="en">${n}</b></p><p lang="en">${e}</p><p class="mute">${v}</p></li>`).join("")}</ul><p class="mute">Nguồn: <a href="${g.src}" target="_blank" rel="noopener">${new URL(g.src).hostname.replace("www.", "")}</a>, tra ngày 31/12/2026. Giờ mở cửa và giá vé có thể thay đổi, nên xem lại trước khi đi.</p>`; };
 const spot = i => { const [x, y] = xy(VN[i].at); return `left:${x / 4.8}%;top:${y / 5.5}%`; };
-const peekCard = i => { const s = VN[i], id = vid(i), ends = ["a", "b"].filter(b => seen(id, b)).length; return `<div class="stage">${layers(s.p[0].a)}</div><h3>${s.place}: ${s.t}</h3><p class="mute"><span lang="en">${s.en}</span>. ${s.lv}. Đã xem ${ends}/2 kết. ${gold(i) && has(i) ? "Đã có tem vàng." : has(i) ? "Đã có tem." : "Chưa có tem."}</p><p>${s.fact}</p><div class="acts"><a class="btn" href="#${id}">${ends ? "Đọc lại" : "Đọc truyện"}</a><a class="btn alt" href="#${id}-lt-quiz">${P.best[id + "-lt"] != null ? `Bài tập, ${P.best[id + "-lt"]}%` : "Làm bài tập"}</a><a class="link" href="#${id}-nghe">Nghe chép</a><a class="link" href="#${id}-ta">Tả tranh</a></div>`; };
+const HOME = VN.findIndex(s => s.id === "taynguyen"); // quê của Mangoo
+const peekCard = i => { const s = VN[i], id = vid(i), ends = ["a", "b"].filter(b => seen(id, b)).length; return `<div class="stage">${layers(s.p[0].a)}</div><h3>${s.place}: ${s.t}</h3><p class="mute"><span lang="en">${s.en}</span>. ${s.lv}. Đã xem ${ends}/2 kết. ${gold(i) && has(i) ? "Đã có tem vàng." : has(i) ? "Đã có tem." : "Chưa có tem."}</p><p>${i === HOME ? "<b>Quê của Mangoo.</b> " : ""}${s.fact}</p><div class="acts"><a class="btn" href="#${id}">${ends ? "Đọc lại" : "Đọc truyện"}</a><a class="btn alt" href="#${id}-lt-quiz">${P.best[id + "-lt"] != null ? `Bài tập, ${P.best[id + "-lt"]}%` : "Làm bài tập"}</a>${i === HOME ? `<a class="btn alt" href="#tet">Về nhà ăn Tết</a>` : ""}<a class="link" href="#${id}-nghe">Nghe chép</a><a class="link" href="#${id}-ta">Tả tranh</a></div>`; };
 const mapBand = () => {
   const done = VN.filter((_, i) => P.best[vid(i)] != null).length;
   pin ??= Math.max(0, VN.findIndex((_, i) => P.best[vid(i)] == null));
@@ -229,7 +230,7 @@ let CARD = null, HIT = null, RID = null, NEW = null; // tem đang mở, tem vừ
 const post = i => { const [, , e, v] = TRIP.at[VN[i].id]; return `<div class="pcard"><div>${spk(e, "Mai")}<p lang="en">${e}</p></div><p class="mute">${v}</p><p class="sign" lang="en">Love, Mai and ${esc(PROFILE.name)}</p></div>`; };
 // Hiện ở cuối truyện và cuối bài tập.
 const stampBox = (i, kind) => { const n = ROUTE.filter(has).length, l = legOf(i), fresh = HIT === i + kind;
-  return `<div class="got ${fresh ? "fresh" : ""}"><div class="gst">${stampSvg(i, fresh)}</div><div><h2>${kind === "gold" ? `Tem ${VN[i].place} đã lên vàng` : `Tem ${VN[i].place} đã vào hộ chiếu`}</h2><p>Bạn có ${n}/20 tem, ${ROUTE.filter(gold).length} tem vàng.${kind !== "gold" && !gold(i) ? ` Đạt ${PASS}% bài tập để tem lên vàng.` : ""}</p>${kind === "gold" ? "" : `<p class="mute">Bưu thiếp gửi bà:</p>${post(i)}`}${legDone(l) ? `<p><b>Đủ tem ${l.t.split(": ")[1]}.</b> Bà vừa gửi thư cho bạn.</p>` : ""}<div class="acts"><a class="btn" href="#ho-chieu">${n === 20 ? "Mở đoạn kết" : legDone(l) ? "Đọc thư của bà" : "Đi tiếp"}</a></div></div></div>`; };
+  return `<div class="got ${fresh ? "fresh" : ""}"><div class="gst">${stampSvg(i, fresh)}</div><div><h2>${kind === "gold" ? `Tem ${VN[i].place} đã lên vàng` : `Tem ${VN[i].place} đã vào hộ chiếu`}</h2><p>Bạn có ${n}/20 tem, ${ROUTE.filter(gold).length} tem vàng.${kind !== "gold" && !gold(i) ? ` Đạt ${PASS}% bài tập để tem lên vàng.` : ""}</p>${kind === "gold" ? "" : `<p class="mute">Bưu thiếp gửi bà:</p>${post(i)}`}${legDone(l) ? `<p><b>Đủ tem ${l.t.split(": ")[1]}.</b> Bà vừa gửi thư cho bạn.</p>` : ""}<div class="acts"><a class="btn" href="#ho-chieu">${n === 20 ? "Mở đoạn kết" : legDone(l) ? "Đọc thư của bà" : "Đi tiếp"}</a>${i === HOME ? `<a class="btn alt" href="#tet">Về nhà ăn Tết</a>` : ""}</div>${i !== HOME && n >= TREK && !TETS.some((_, k) => opened(k)) ? `<p class="mute">Đi được ${n} điểm rồi. <a href="#tet">Mangoo về quê chuẩn bị Tết</a></p>` : ""}</div></div>`; };
 const comic = ps => `<div class="page three">${ps.map(p => `<figure>${stage(p, { lines: p.say })}<figcaption><span lang="en">${p.cap[0]}</span><br><span class="mute">${p.cap[1]}</span></figcaption></figure>`).join("")}</div>`;
 function riddle() {
   const at = ROUTE.find(i => !has(i)); if (at == null) return "";
@@ -246,7 +247,7 @@ function passPage(keep) {
   const n = ROUTE.filter(has).length, met = P.best["trip-open"] != null || n > 0, stay = keep || !!$("#book[data-b=pass]"); KB = false;
   main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1" class="ph1">Hộ chiếu của ${esc(PROFILE.name)}</h1><div class="desk"><div id="book" data-b="pass" class="book" role="group" aria-label="Cuốn hộ chiếu"></div></div><div id="bnav" class="bnav"></div><div id="under" aria-live="polite"></div></div></section>
   ${n === 20 ? `<section class="band"><div class="in"><h2>Đoạn kết: trang hai mươi mốt</h2>${comic(TRIP.end)}<div class="acts"><button class="btn" data-make21>Viết chuyến đi tiếp theo với Claude</button></div></div></section>` : ""}
-  <section class="band"><div class="in">${met ? riddle() + `<details class="prol"><summary>Xem lại đoạn mở đầu</summary>${comic(TRIP.open)}</details>` : `<h2>Cuốn hộ chiếu trống của bà</h2>${comic(TRIP.open)}<div class="acts"><button class="btn" data-depart>Nhận hộ chiếu, lên đường</button><button class="link" data-openread>Nghe cả đoạn</button></div>`}</div></section>`;
+  ${met ? tetBand(true) : ""}<section class="band"><div class="in">${met ? riddle() + `<details class="prol"><summary>Xem lại đoạn mở đầu</summary>${comic(TRIP.open)}</details>` : `<h2>Cuốn hộ chiếu trống của bà</h2>${comic(TRIP.open)}<div class="acts"><button class="btn" data-depart>Nhận hộ chiếu, lên đường</button><button class="link" data-openread>Nghe cả đoạn</button></div>`}</div></section>`;
   if (stay) return setBook();
   BK = 0; CARD = null; setBook(); clearTimeout(openT);
   if (met) { const nx = ROUTE.find(i => !has(i)), to = NEW != null ? pageOf(NEW) : nx != null ? pageOf(nx) : 8; openT = setTimeout(() => { if (!BK) flipTo(to); }, 700); }
@@ -255,7 +256,7 @@ const MANGO = `<svg viewBox="0 0 120 140" aria-hidden="true"><path fill="#bfe6d8
 const EMBLEM = `<svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="#ffcf33" stroke-width="3"><circle cx="60" cy="60" r="44"/><ellipse cx="60" cy="60" rx="20" ry="44"/><path d="M16 60h88M23 38h74M23 82h74"/><path fill="#ffcf33" stroke="#7a1626" stroke-width="2.500" d="M24 74l68-30q9-3 11 3 1 5-7 9L73 67l-16 27-9 3 6-22-20 8-6 9-6 2 1-14z"/></svg>`;
 function idPage(n, g) {
   const nm = PROFILE.name.normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase(), ds = ROUTE.filter(has).map(i => P.best[vid(i) + "-day"]).filter(Boolean), f = ds.length ? new Date(Math.min(...ds)) : null;
-  const F = [["Họ tên / Name", esc(PROFILE.name)], ["Bạn đồng hành / Travels with", "Mai"], ["Level", P.level ? P.level.toUpperCase() : "Chưa xếp"], ["Tem đầu tiên / First stamp", f ? `${f.getDate()}.${f.getMonth() + 1}.${f.getFullYear()}` : "Chưa có"], ["Tem / Stamps", `${n}/20`], ["Tem vàng / Gold", `${g}/20`]];
+  const F = [["Họ tên / Name", esc(PROFILE.name)], ["Quê / Hometown", "Buôn Ma Thuột"], ["Bạn đồng hành / Travels with", "Mai"], ["Level", P.level ? P.level.toUpperCase() : "Chưa xếp"], ["Tem đầu tiên / First stamp", f ? `${f.getDate()}.${f.getMonth() + 1}.${f.getFullYear()}` : "Chưa có"], ["Tem, tem vàng / Stamps, gold", `${n}/20, ${g} vàng`]];
   return `<p class="pt">Thông tin người đi</p><div class="idg"><div class="ph">${MANGO}</div><dl>${F.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div><p class="mrz" aria-hidden="true">${`P<VNM${nm}<<MAI<TRAVELS<WITH<ME`.padEnd(34, "<").slice(0, 34).replace(/</g, "&lt;")}<br>${`EP2026<${String(n).padStart(2, "0")}OF20<<GOLD${String(g).padStart(2, "0")}`.padEnd(34, "<").replace(/</g, "&lt;")}</p>`;
 }
 // Cuốn sổ: 9 trang. Màn hình rộng mở hai trang, màn hình hẹp mở một trang.
@@ -360,8 +361,29 @@ function goPin(i) {
   $("#peekc").innerHTML = peekCard(i); $("#guide").innerHTML = guide(i); walkIn(null, VN[i].p[0]);
   if (innerWidth < 760) $("#peekc").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 }
+// ---------- Về quê ăn Tết ----------
+const TREK = 3, tid = i => `t-tet-${i + 1}`, opened = i => P.best[tid(i)] != null, lucky = i => P.best[tid(i) + "-lt"] >= PASS;
+let OPENED = null; // bao lì xì đang xem
+const nOpen = () => TETS.filter((_, i) => opened(i)).length, nextTet = () => TETS.findIndex((_, i) => !opened(i));
+const wish = i => { const [e, v, n] = TETW[i]; return `<div class="wish"><div class="gst">${redEnv(true, lucky(i), i + 1)}</div><div><div class="rq">${spk(e, "Grandma")}<p class="ask" lang="en">${e}</p></div><p>${v}</p><p class="mute">${n}</p></div></div>`; };
+const tetBox = i => `<div class="got"><div class="gst">${redEnv(true, lucky(i), i + 1)}</div><div><h2>Bà lì xì bạn một câu chúc</h2><div class="rq">${spk(TETW[i][0], "Grandma")}<p class="ask" lang="en">${TETW[i][0]}</p></div><p>${TETW[i][1]}</p><p class="mute">${TETW[i][2]}</p><p>Bạn đã mở ${nOpen()}/${TETS.length} bao lì xì.${lucky(i) ? "" : ` Đạt ${PASS}% bài tập để bao có viền vàng.`}</p><div class="acts"><a class="btn" href="#tet">Xem các bao lì xì</a></div></div></div>`;
+const tetArt = () => layers(["homeyard", who("Grandma", { at: [84, 325], r: "wave", m: "grin" }), who("Mangoo", { at: [316, 325], flip: 1, r: "wave", m: "grin", fit: 3 }), PR.suitcase(246, 326, "#cf3420", 1.150)]);
+const tetBand = pass => {
+  const n = ROUTE.filter(has).length, k = nOpen(), nx = nextTet(), go = nx < 0 ? 0 : nx;
+  const line = k === TETS.length ? "Bạn đã ăn Tết trọn vẹn. Các bao lì xì vẫn ở đó, mở lại lúc nào cũng được." : k ? `Đang ở nhà với gia đình. Truyện tiếp theo: ${TETS[go].t}.` : n >= TREK ? `Đi được ${n} điểm rồi, Tết cũng gần tới. Tới lúc Mangoo về quê phụ cả nhà dọn dẹp, sắm Tết.` : `Đi vài điểm rồi Mangoo sẽ về quê chuẩn bị Tết. Thêm ${TREK - n} con tem nữa là tới lúc, còn muốn về sớm thì cứ về.`;
+  return `<section class="band"><div class="in tetb"><div class="stage">${tetArt()}</div><div><h2>Về quê ăn Tết <span lang="en" class="mute">Home for Tet</span></h2><p>Quê của Mangoo ở Buôn Ma Thuột. ${line}</p><p class="mute">${TETS.length} truyện hai kết, ${TETS.length * 8} câu bài tập, ${TETS.length} bao lì xì. Đã mở ${k}/${TETS.length}.</p><div class="acts"><a class="btn ${pass && n < TREK && !k ? "alt" : ""}" href="#tet">${k ? "Về nhà tiếp" : "Về quê ăn Tết"}</a></div></div></div></section>`;
+};
+const beside = ["t-culture-1", "t-eat-12"];
+function tetPage() {
+  const k = nOpen(), nx = nextTet(); if (OPENED == null || !opened(OPENED)) OPENED = TETS.findLastIndex((_, i) => opened(i));
+  main.innerHTML = `<section class="band sky"><div class="in tetb"><div><h1 tabindex="-1">Về quê ăn Tết</h1><p>Sau vài điểm trên hành trình, Mangoo về nhà ở Buôn Ma Thuột phụ bà và ba mẹ chuẩn bị Tết. Đọc theo từng ngày, từ lúc xin nghỉ ở công ty tới lúc xách vali đi tiếp.</p><div class="acts"><a class="btn" href="#${tid(nx < 0 ? 0 : nx)}">${nx < 0 ? "Đọc lại từ đầu" : k ? "Đọc tiếp" : "Bắt đầu về quê"}</a><a class="btn alt" href="#ho-chieu">Về cuốn hộ chiếu</a></div></div><div class="stage">${tetArt()}</div></div></section>
+  <section class="band"><div class="in"><h2>Mười bao lì xì</h2><p class="mute">Đọc xong một truyện là mở được một bao, bên trong có một câu chúc tiếng Anh của bà. Bài tập đạt ${PASS}% thì bao có viền vàng.</p><div class="envs">${TETS.map((s, i) => opened(i) ? `<button data-env="${i}" aria-pressed="${OPENED === i}" aria-label="Bao lì xì ${i + 1}, đã mở">${redEnv(true, lucky(i), i + 1)}</button>` : `<a href="#${tid(i)}" aria-label="Bao lì xì ${i + 1}, chưa mở: đọc truyện ${s.t}">${redEnv(false, false, i + 1)}</a>`).join("")}</div><div aria-live="polite">${OPENED >= 0 ? wish(OPENED) : ""}</div></div></section>
+  <section class="band"><div class="in"><h2>Tết theo từng ngày</h2><div class="cards tdays">${TETS.map((s, i) => `<div><p class="tday">${s.day}</p>${card(tid(i))}</div>`).join("")}</div></div></section>
+  <section class="band"><div class="in"><h2>Bài tập ngày Tết</h2><p class="mute">Mỗi truyện 8 câu, 8 dạng khác nhau.</p><div class="tracks">${[0, 1].map(c => `<div>${TETS.slice(c * 5, c * 5 + 5).map((s, j) => row(`${tid(c * 5 + j)}-lt-quiz`, s.t, `${s.lv}. ${s.day}`)).join("")}</div>`).join("")}</div></div></section>
+  <section class="band"><div class="in"><h2>Thêm chuyện Tết trên trang này</h2><div class="cards two">${beside.map(card).join("")}</div></div></section>`;
+}
 function storiesPage() {
-  main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1">Truyện tranh tiếng Anh</h1><p>Đi khắp Việt Nam và ăn đủ món cùng Mai và các bạn. Câu bạn chọn quyết định truyện kết thế nào. Sau đó nghe chép lời thoại và tả lại bức tranh.</p></div></section>${storyBand()}${exBand()}${makerBand()}`;
+  main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1">Truyện tranh tiếng Anh</h1><p>Đi khắp Việt Nam, ăn đủ món, rồi về quê ăn Tết cùng Mai, Mangoo và các bạn. Câu bạn chọn quyết định truyện kết thế nào. Sau đó nghe chép lời thoại và tả lại bức tranh.</p></div></section>${storyBand()}${exBand()}${makerBand()}`;
 }
 const workBand = () => `<section class="band"><div class="in"><h2>Hội thoại công việc</h2><div class="tracks">${TRACKS.map(t => `<div><h3>${t.name}</h3>${t.units.map((u, i) => row(`w-${t.id}-${i + 1}`, u.t, `${u.lv}${P.best[`w-${t.id}-${i + 1}-role`] ? ", đã nhập vai" : ""}`)).join("")}</div>`).join("")}</div></div></section>`;
 function workPage() {
@@ -468,7 +490,7 @@ function result() {
     top = `<h1 tabindex="-1">Gợi ý: bắt đầu từ ${l.id.toUpperCase()}</h1><p>Bạn đúng ${n}/${t} câu. ${l.id.toUpperCase()} là Level thấp nhất bạn còn sai${wrong.length ? "" : ", hoặc cao nhất trang có"}. Bài này chỉ 10 câu nên kết quả là ước lượng, bạn có thể chọn tầng khác.</p>`;
     acts = `<button class="btn" data-set="${l.id}" data-goto="1">Chọn ${l.id.toUpperCase()} làm Level của tôi</button><a class="btn alt" href="#">Tự chọn tầng</a>`;
   } else {
-    const id = Q.id.replace("-quiz", ""), ids = id.startsWith("t-eat-") ? EAT.map((_, i) => `${cid(i)}-lt-quiz`) : id.endsWith("-lt") ? ROUTE.map(i => `${vid(i)}-lt-quiz`) : id.startsWith("w-") ? workIds : LEVELS.flatMap(l => [...lessonIds(l), l.id + "-test"]), nx = ids[ids.indexOf(id.endsWith("-lt") ? id + "-quiz" : id) + 1];
+    const id = Q.id.replace("-quiz", ""), ids = id.startsWith("t-tet-") ? TETS.map((_, i) => `${tid(i)}-lt-quiz`) : id.startsWith("t-eat-") ? EAT.map((_, i) => `${cid(i)}-lt-quiz`) : id.endsWith("-lt") ? ROUTE.map(i => `${vid(i)}-lt-quiz`) : id.startsWith("w-") ? workIds : LEVELS.flatMap(l => [...lessonIds(l), l.id + "-test"]), nx = ids[ids.indexOf(id.endsWith("-lt") ? id + "-quiz" : id) + 1];
     top = `<p class="big">${n}/${t}</p><h1 tabindex="-1">${Q.retry ? "Xong phần làm lại" : pc >= PASS ? "Bạn đã qua bài này" : "Cần thêm một lượt nữa"}</h1><p>${Q.retry ? "Lượt làm lại không tính vào điểm. Muốn nâng điểm, hãy làm lại cả bài." : pc >= PASS ? `Kết quả ${pc}%, đã lưu.` : `Kết quả ${pc}%. Cần ${PASS}% để qua. Xem lại các câu sai bên dưới rồi thử lại.`}</p>`;
     acts = (wrong.length ? `<button class="btn" data-retry>Làm lại ${wrong.length} câu sai</button>` : "") + (nx && pc >= PASS ? `<a class="btn ${wrong.length ? "alt" : ""}" href="#${nx}">${nx.endsWith("test") ? "Làm bài kiểm tra cuối Level" : "Bài tiếp theo"}</a>` : "") + `<button class="btn alt" data-again>Làm lại cả bài</button>` + (id.endsWith("-lt") ? `<a class="link" href="#${id.slice(0, -3)}">Về truyện</a>` : "");
   }
@@ -552,8 +574,8 @@ async function ask(text) {
 
 // ---------- Truyện tranh ----------
 let S = null; // {id, mode, i, ok:{}, miss, box, res:{}, d, txt:{}, fb:{}, busy, err}
-const VOICE = { Nam: "buttery", Linh: "airy", May: "glassy", Hlan: "airy", Bay: "glassy", Thu: "glassy", Priya: "airy", Boss: "rounded", Crew: "buttery", Mai: "airy", Emma: "glassy", Hoa: "glassy", Grandma: "glassy", Clerk: "glassy", Dana: "glassy", Ben: "buttery", Leo: "rounded", Chef: "buttery", Dale: "rounded" };
-const NAMES = { Hlan: "H'Lan", Bay: "Cô Bảy", May: "Chị Mẩy", Boss: "Sếp", Crew: "Nhân viên", Hoa: "Cô Hoa", Grandma: "Bà", Clerk: "Nhân viên", Chef: "Đầu bếp" };
+const VOICE = { Mangoo: "airy", Mom: "glassy", Lan: "glassy", Bin: "airy", Dad: "rounded", Nam: "buttery", Linh: "airy", May: "glassy", Hlan: "airy", Bay: "glassy", Thu: "glassy", Priya: "airy", Boss: "rounded", Crew: "buttery", Mai: "airy", Emma: "glassy", Hoa: "glassy", Grandma: "glassy", Clerk: "glassy", Dana: "glassy", Ben: "buttery", Leo: "rounded", Chef: "buttery", Dale: "rounded" };
+const NAMES = { Mom: "Mẹ", Dad: "Ba", Lan: "Cô Lan", Hlan: "H'Lan", Bay: "Cô Bảy", May: "Chị Mẩy", Boss: "Sếp", Crew: "Nhân viên", Hoa: "Cô Hoa", Grandma: "Bà", Clerk: "Nhân viên", Chef: "Đầu bếp" };
 const spotOf = (p, n) => { const m = p.a.join("").match(new RegExp(`data-w="${n === "Dale" ? "Boss" : n}" data-x="(\\d+)"`)); return m ? +m[1] : null; };
 const linesOf = (p, all) => [...p.say, ...(p.ch && all ? [[p.ch.who, p.ch.o[0][0], p.ch.vi]] : [])];
 function bubble(p, [n, e, vi], k, mask) {
@@ -593,9 +615,9 @@ async function film() {
     await nap(900);
   }
 }
-const hasEx = id => /^t-(vn|eat)-/.test(id);
+const hasEx = id => /^t-(vn|eat|tet)-/.test(id);
 const tabs = () => `<div class="tabs">${[["", "Đọc truyện"], ...(hasEx(S.id) ? [["-lt-quiz", "Bài tập"]] : []), ["-nghe", "Nghe chép"], ["-ta", "Tả tranh"]].map(([k, t]) => `<a href="#${S.id}${k}" ${S.mode === k ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div>`;
-const shell = (s, inner) => { main.innerHTML = `<section class="band"><div class="story"><a href="#${s.dish ? "am-thuc" : "truyen"}">Về ${s.place ? "bản đồ" : s.dish ? "sổ bếp" : "Truyện tranh"}</a><h1 tabindex="-1" style="font-size:clamp(26px,4vw,36px);margin:8px 0 2px">${s.t}</h1><p class="mute">${s.place || s.dish ? (s.place || s.dish) + ". " : ""}${s.lv}. <span lang="en">${s.en}</span></p>${tabs()}${inner}</div></section>`; };
+const shell = (s, inner) => { main.innerHTML = `<section class="band"><div class="story"><a href="#${s.dish ? "am-thuc" : s.day ? "tet" : "truyen"}">Về ${s.place ? "bản đồ" : s.dish ? "sổ bếp" : s.day ? "nhà ở Buôn Ma Thuột" : "Truyện tranh"}</a><h1 tabindex="-1" style="font-size:clamp(26px,4vw,36px);margin:8px 0 2px">${s.t}</h1><p class="mute">${s.place || s.dish || s.day ? (s.place || s.dish || s.day) + ". " : ""}${s.lv}. <span lang="en">${s.en}</span></p>${tabs()}${inner}</div></section>`; };
 const dots = (n, i) => `<div class="bar" role="img" aria-label="Khung ${Math.min(i + 1, n)} trên ${n}">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? "y" : k === i ? "c" : ""}"></i>`).join("")}</div>`;
 function storyPage(sound) {
   if (/^t-/.test(S.id)) pack(S.id);
@@ -608,10 +630,11 @@ function storyPage(sound) {
     const ci = S.id.startsWith("t-eat-") ? S.id.split("-")[2] - 1 : -1; if (ci >= 0 && P.best[S.id] == null) { P.best[S.id + "-day"] = Date.now(); HIT = "c" + ci; NEWC = ci; }
     if (P.best[S.id] == null || (br && !seen(S.id, br))) { P.best[S.id] = 100; if (br) P.best[`${S.id}-end-${br}`] = 100; save(); }
     if (sound) confetti();
-    const at = storyIds.indexOf(S.id), nx = at < 0 ? null : storyIds[at + 1];
+    const ti = S.id.startsWith("t-tet-") ? S.id.split("-")[2] - 1 : -1; if (ti >= 0) OPENED = ti;
+    const at = storyIds.indexOf(S.id), nx = ti === TETS.length - 1 ? null : at < 0 ? null : storyIds[at + 1];
     setTimeout(() => HIT = null);
-    return shell(s, `${vi >= 0 ? stampBox(vi, "") : ci >= 0 ? cookBox(ci, "") : ""}<h2 style="margin-top:20px">${br ? seen(S.id, other) ? "Bạn đã xem cả hai kết" : "Đây mới là một trong hai kết" : "Hết truyện. Đọc lại cả trang nhé"}</h2><div class="page">${s.p.map(p => `<figure>${stage(p, { lines: linesOf(p, true) })}<figcaption lang="en">${p.cap[0]}</figcaption></figure>`).join("")}</div>
-      ${s.fact ? `<p class="fix2 fact"><b>Bạn có biết?</b><span>${s.fact}</span></p>` : ""}<div class="acts">${br ? `<button class="btn ${seen(S.id, other) ? "alt" : ""}" data-other="${other}">Xem kết còn lại</button>` : ""}<a class="btn ${br && !seen(S.id, other) ? "alt" : ""}" href="#${S.id}${hasEx(S.id) ? "-lt-quiz" : "-nghe"}">${hasEx(S.id) ? "Làm bài tập" : "Nghe chép lời thoại"}</a>${hasEx(S.id) ? `<a class="btn alt" href="#${S.id}-nghe">Nghe chép</a>` : ""}<a class="btn alt" href="#${S.id}-ta">Tả tranh</a>${vi >= 0 ? `<a class="btn alt" href="#ho-chieu">Mở hộ chiếu</a>` : ci >= 0 ? `<a class="btn alt" href="#am-thuc">Mở sổ bếp</a>` : nx ? `<a class="btn alt" href="#${nx}">Truyện tiếp theo</a>` : ""}<button class="link" data-restart>Đọc lại từ đầu</button></div>`);
+    return shell(s, `${vi >= 0 ? stampBox(vi, "") : ci >= 0 ? cookBox(ci, "") : ti >= 0 ? tetBox(ti) : ""}<h2 style="margin-top:20px">${br ? seen(S.id, other) ? "Bạn đã xem cả hai kết" : "Đây mới là một trong hai kết" : "Hết truyện. Đọc lại cả trang nhé"}</h2><div class="page">${s.p.map(p => `<figure>${stage(p, { lines: linesOf(p, true) })}<figcaption lang="en">${p.cap[0]}</figcaption></figure>`).join("")}</div>
+      ${s.fact ? `<p class="fix2 fact"><b>Bạn có biết?</b><span>${s.fact}</span></p>` : ""}<div class="acts">${br ? `<button class="btn ${seen(S.id, other) ? "alt" : ""}" data-other="${other}">Xem kết còn lại</button>` : ""}<a class="btn ${br && !seen(S.id, other) ? "alt" : ""}" href="#${S.id}${hasEx(S.id) ? "-lt-quiz" : "-nghe"}">${hasEx(S.id) ? "Làm bài tập" : "Nghe chép lời thoại"}</a>${hasEx(S.id) ? `<a class="btn alt" href="#${S.id}-nghe">Nghe chép</a>` : ""}<a class="btn alt" href="#${S.id}-ta">Tả tranh</a>${vi >= 0 ? `<a class="btn alt" href="#ho-chieu">Mở hộ chiếu</a>` : ci >= 0 ? `<a class="btn alt" href="#am-thuc">Mở sổ bếp</a>` : ti === TETS.length - 1 ? `<a class="btn alt" href="#ho-chieu">Đi tiếp hành trình</a>` : nx ? `<a class="btn alt" href="#${nx}">Truyện tiếp theo</a>` : ""}<button class="link" data-restart>Đọc lại từ đầu</button></div>`);
   }
   const p = s.p[S.i], solved = S.ok[S.i], ls = linesOf(p, solved);
   const h = S.hot != null && p.hot[S.hot];
@@ -781,7 +804,7 @@ function route(keep) {
   if (listening) dict.stop().catch(() => {});
   const h = decodeURIComponent(location.hash.slice(1)), l = lvl(h.split("-")[0]);
   const m = h.match(/^(w-[a-z]+-\d|[a-c]\d-\d)(?:-(quiz|role|chat))?$/), u = m && lessonOf(m[1]), kind = u ? m[2] || "lesson" : "";
-  const quiz = h === "xep-level" || (/^t-(vn|eat)-\d+-lt-quiz$/.test(h) && !!lessonOf(h.replace("-quiz", ""))) || kind === "quiz" || (l && h === l.id + "-test"), role = kind === "role" && u.r.lines[0][0], chat = kind === "chat" && u.chat;
+  const quiz = h === "xep-level" || (/^t-(vn|eat|tet)-\d+-lt-quiz$/.test(h) && !!lessonOf(h.replace("-quiz", ""))) || kind === "quiz" || (l && h === l.id + "-test"), role = kind === "role" && u.r.lines[0][0], chat = kind === "chat" && u.chat;
   if (!quiz) Q = null;
   if (!role) R = null;
   if (!chat) C = null;
@@ -794,11 +817,12 @@ function route(keep) {
   else if (st) { const mode = sm[2] || ""; if (S?.id !== sm[1] || S.mode !== mode) { S = { id: sm[1], mode, br: S?.id === sm[1] ? S.br : null, i: 0, ok: {}, miss: [], hot: null, res: {}, d: 0, txt: {}, fb: {}, tr: S?.tr }; goTo(0); storyPage(mode ? false : "in"); } else storyPage(); }
   else if (h === "ho-chieu") passPage();
   else if (h === "am-thuc") cookPage();
+  else if (h === "tet") tetPage();
   else if (h === "truyen") storiesPage();
   else if (h === "cong-viec") workPage();
   else if (h === "nguon") sourcePage();
   else if (l) levelPage(l); else home();
-  $("#nav").innerHTML = [["ho-chieu", "Hộ chiếu", h === "ho-chieu"], ["am-thuc", "Ẩm thực", h === "am-thuc" || h.startsWith("t-eat-")], ["truyen", "Truyện", h === "truyen" || (h.startsWith("t-") && !h.startsWith("t-eat-"))], ["cong-viec", "Công việc", h === "cong-viec" || h.startsWith("w-")]].map(([id, t, on]) => `<a href="#${id}" ${on ? 'aria-current="page"' : ""}>${t}</a>`).join("") + LEVELS.map(x => `<a href="#${x.id}" ${x === l ? 'aria-current="page"' : ""}>${x.id.toUpperCase()}</a>`).join("") + [["nguon", "Nguồn", h === "nguon"]].map(([id, t, on]) => `<a href="#${id}" ${on ? 'aria-current="page"' : ""}>${t}</a>`).join("");
+  $("#nav").innerHTML = [["ho-chieu", "Hộ chiếu", h === "ho-chieu"], ["am-thuc", "Ẩm thực", h === "am-thuc" || h.startsWith("t-eat-")], ["tet", "Tết", h === "tet" || h.startsWith("t-tet-")], ["truyen", "Truyện", h === "truyen" || (h.startsWith("t-") && !/^t-(eat|tet)-/.test(h))], ["cong-viec", "Công việc", h === "cong-viec" || h.startsWith("w-")]].map(([id, t, on]) => `<a href="#${id}" ${on ? 'aria-current="page"' : ""}>${t}</a>`).join("") + LEVELS.map(x => `<a href="#${x.id}" ${x === l ? 'aria-current="page"' : ""}>${x.id.toUpperCase()}</a>`).join("") + [["nguon", "Nguồn", h === "nguon"]].map(([id, t, on]) => `<a href="#${id}" ${on ? 'aria-current="page"' : ""}>${t}</a>`).join("");
   $("#nav [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   if (!keep) { main.classList.remove("enter"); main.offsetWidth; main.classList.add("enter"); clearTimeout(entT); entT = setTimeout(() => main.classList.remove("enter"), 600); scrollTo(0, 0); if (!quiz) $("h1")?.focus({ preventScroll: true }); }
 }
@@ -821,6 +845,7 @@ main.addEventListener("click", e => {
   else if (d.turn) { const f = document.activeElement === b; flipTo(one(BK) + d.turn * (wide() ? 2 : 1)); if (f && !b.isConnected) ($(`#bnav [data-turn="${d.turn}"]:not([disabled])`) || $("#bnav .btabs button")).focus({ preventScroll: true }); }
   else if (d.page) { flipTo(+d.page); $("#bnav [aria-current]")?.focus({ preventScroll: true }); }
   else if (d.taste) { const g = +d.taste; if (g === RIC.at) RIC.ok = true; else RIC.no.push(g); redoPass(RIC.ok ? ".ridl .btn" : ".ridl .opts button:not([disabled])"); if (RIC.ok) speak([{ text: COOK.at[EAT[g].id].cl[0], who: "Grandma" }]); }
+  else if (d.env) { OPENED = +d.env; const y = scrollY; tetPage(); scrollTo(0, y); $(`[data-env="${d.env}"]`)?.focus({ preventScroll: true }); speak([{ text: TETW[OPENED][0], who: "Grandma" }]); }
   else if (d.recipe) { const r = COOK.at[EAT[+d.recipe].id]; speak(r.s.map(x => ({ text: x[0], who: "Grandma" }))); }
   else if ("cookon" in d) { hush(); P.best["cook-open"] = 100; save(); cookPage(true); scrollTo(0, 0); $("h1").focus({ preventScroll: true }); openT = setTimeout(() => { if (!BK) flipTo(1); }, 500); }
   else if ("cookread" in d) speak(COOK.open.flatMap(p => [{ text: p.cap[0], who: "" }, ...p.say.map(x => ({ text: x[1], who: x[0] }))]));
