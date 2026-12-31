@@ -1,0 +1,117 @@
+// Bài tập cho Around the Table: mỗi món 8 câu, 8 dạng. Đáp án đúng luôn đứng đầu; trang tự xáo khi hiển thị.
+Object.assign(EX, (() => {
+  const M = (pairs, e) => ({ k: "match", q: "Ghép cụm từ với nghĩa", pairs, e }), C = (p, g, e) => ({ k: "cloze", p, g, e });
+  const E = (s, w, fix, e) => ({ k: "err", s, i: s.split(" ").findIndex(x => x.replace(/[.,?!]/g, "") === w), fix, e });
+  const W = (q, root, a, e) => ({ k: "wf", q, root, a: [].concat(a), e }), K = (s1, key, q, a, e) => ({ k: "kwt", s1, key, q, a: [].concat(a), e });
+  const R = (say, o, e) => ({ k: "reply", say, o, e }), O = (s, vi, e, alt) => ({ k: "order", s, vi, e, alt }), L = (say, q, o, e) => ({ k: "listen", say, q, o, e }), D = (say, e) => ({ k: "dict", say, e });
+  return {
+pho: [
+  M([["broth", "nước dùng"], ["cinnamon", "quế"], ["simmer", "ninh lửa nhỏ"], ["thinly sliced", "thái mỏng"]], "Simmer là sôi nhẹ, lăn tăn. Boil là sôi mạnh."),
+  C("Hoa cooks the broth ___ night. It smells ___, and it only ___ like beef and spices.", [["all", "every", "whole"], ["amazing", "amazingly", "amaze"], ["tastes", "taste", "tasting"]], "All night: suốt đêm. Sau smell và taste dùng tính từ, không dùng trạng từ."),
+  E("Let me to taste it first.", "to", "bỏ to: Let me taste", "Let + người + động từ nguyên mẫu, không có to."),
+  R("Would you like some sauce, dear?", ["No, thank you. I'd like to taste it first.", "I don't like you.", "Yes, I would like it to you.", "Sauce is some, please."], "No, thank you: từ chối lịch sự, rồi thêm lý do ngắn."),
+  K("The soup is too red now. It was Emma's sauce.", "PUT", "Emma ___ sauce in her soup.", ["put too much", "put a lot of", "has put too much"], "Put, quá khứ vẫn là put. Sauce không đếm được nên dùng too much."),
+  O("So this is what pho tastes like.", "Thì ra vị phở là vậy.", "This is what + chủ ngữ + tastes like: đây là vị của..."),
+  L("Our broth takes about six hours. First we grill the ginger and onions, and then we simmer the beef bones with cinnamon.", "Người nói nướng thứ gì trước?", ["Gừng và hành", "Xương bò", "Quế", "Bánh phở"], "First..., and then...: trước tiên... rồi sau đó..."),
+  D("Can I have the beef pho, please?", "Can I have..., please?: câu gọi món dùng được ở mọi nơi.")],
+buncha: [
+  M([["dipping sauce", "nước chấm"], ["grilled", "nướng trên lửa, than"], ["herbs", "rau thơm"], ["a little at a time", "từng chút một"]], "Herbs trong giọng Mỹ đọc là /ɝːbz/, chữ h câm."),
+  C("Ben didn't know ___ to eat bun cha. He ___ the small bowl was soup, ___ he drank it.", [["how", "what", "which"], ["thought", "thinks", "was thinking"], ["so", "because", "but"]], "How to + động từ: cách làm gì. So nối nguyên nhân với kết quả."),
+  E("You should dip the noodles on the sauce.", "on", "in", "Dip something in the sauce: chấm vào nước chấm."),
+  R("What is that amazing smell?", ["Someone is grilling pork.", "I smell with my nose.", "Yes, it smells.", "It is three dollars."], "Câu hỏi muốn biết mùi từ đâu ra."),
+  W("This is my ___ street food in Hanoi.", "FAVOR", ["favorite", "favourite"], "Favorite là cách viết Mỹ, favourite là cách viết Anh."),
+  O("I thought it was the soup.", "Mình tưởng đó là canh.", "I thought + quá khứ: tôi đã tưởng (nhưng sai)."),
+  L("Here you go. This bowl is for dipping, and the big plate is noodles. If you want more herbs, just ask. They're free.", "Thứ gì được xin thêm miễn phí?", ["Rau thơm", "Bún", "Nước chấm", "Thịt"], "Just ask: cứ hỏi, cứ xin."),
+  D("Is this your first time in Hanoi?", "First time in + nơi chốn.")],
+banhxeo: [
+  M([["batter", "bột pha lỏng"], ["crispy", "giòn"], ["fold in half", "gập đôi"], ["fall apart", "bung ra, rời ra"]], "Batter lỏng để đổ, dough đặc để nhào."),
+  C("The pancake is called banh xeo ___ of the sound it ___. Wrap it ___ lettuce before you dip it.", [["because", "so", "for"], ["makes", "does", "gives"], ["in", "on", "at"]], "Because of + danh từ. Make a sound: phát ra tiếng."),
+  E("Could you show me how do I wrap it?", "do", "bỏ do: how I wrap it, hoặc how to wrap it", "Sau show me, câu hỏi trở về trật tự thường, không có trợ động từ do."),
+  R("Do you need a hand with that?", ["Yes, please. It keeps falling apart.", "No, I have two hands.", "It is my left hand.", "Yes, I need two."], "Need a hand: cần giúp một tay."),
+  K("Hoa makes it look simple.", "EASY", "Hoa makes ___.", ["it look easy", "it look so easy", "this look easy", "it look very easy"], "Make + tân ngữ + động từ nguyên mẫu + tính từ."),
+  O("Why is it called banh xeo?", "Sao nó được gọi là bánh xèo?", "Why is it called...?: hỏi nguồn gốc tên gọi."),
+  L("Pour in the batter and make sure it's thin. Wait until the edges are brown. Then add the bean sprouts and fold it.", "Khi nào thì cho giá vào?", ["Sau khi mép bánh vàng nâu", "Trước khi đổ bột", "Cùng lúc với bột", "Sau khi gập bánh"], "Wait until...: đợi tới khi."),
+  D("Be careful, the pan is really hot.", "Be careful: cẩn thận. Really nhấn mạnh như very.")],
+comtam: [
+  M([["pork chop", "miếng sườn"], ["broken rice", "cơm tấm"], ["I'm starving", "đói lắm rồi"], ["eat up", "ăn hết đi"]], "Eat up là lời giục thân mật, đừng dùng với khách hàng."),
+  C("Broken rice ___ to be cheap. Now it's one of the most famous ___ in the city, and it's sold ___ morning to night.", [["used", "use", "was"], ["dishes", "dish", "plate"], ["from", "since", "for"]], "Used to: đã từng. One of the most + tính từ + danh từ số nhiều."),
+  E("There is nothing leave on the plate.", "leave", "left", "Nothing left: không còn gì. Left là quá khứ phân từ của leave."),
+  R("Pork chop, egg, or both?", ["Just the pork chop, please.", "Yes, I am.", "Both are you.", "I'm not a pork chop."], "Just + món: chỉ lấy món đó thôi."),
+  W("I'm so ___! Is anything still open?", "HUNGER", "hungry", "Hunger là danh từ, hungry là tính từ."),
+  O("Is there anywhere still open?", "Còn chỗ nào mở cửa không?", "Is there anywhere + tính từ?: có chỗ nào... không?"),
+  L("We open at six in the morning and close at midnight, but the pork chops usually run out by ten at night.", "Mấy giờ thường hết sườn?", ["Mười giờ đêm", "Sáu giờ sáng", "Nửa đêm", "Mười giờ sáng"], "Run out: hết hàng. By ten: trước hoặc muộn nhất lúc mười giờ."),
+  D("I'm so full I can't move.", "So + tính từ + (that) + câu: quá... tới mức...")],
+goicuon: [
+  M([["filling", "phần nhân"], ["rice paper", "bánh tráng"], ["less is more", "ít mà đẹp"], ["tear", "rách, xé"]], "Tear (xé) đọc là /ter/. Tear (nước mắt) đọc là /tɪr/."),
+  C("Don't use too ___ shrimp, or the roll won't ___. Fold in the sides, and then roll it up ___.", [["many", "much", "lot"], ["close", "closed", "closing"], ["tightly", "tight up", "tighten"]], "Con tôm đếm được nên dùng many. Trạng từ tightly bổ nghĩa cho roll."),
+  E("Which ones did Ben made?", "made", "make", "Đã có did thì động từ chính về nguyên mẫu."),
+  R("That's too much filling, dear.", ["Oh, should I take some out?", "You're welcome.", "I am full.", "Yes, it's too much dear."], "Should I...?: hỏi xem mình nên sửa thế nào."),
+  K("Please help me make the rolls.", "HAND", "Could you ___ with the rolls?", ["give me a hand", "lend me a hand"], "Give/lend someone a hand: giúp ai một tay."),
+  O("I can't tell which one is mine.", "Mình không nhìn ra cái nào là của mình.", "Can't tell: không phân biệt được."),
+  L("Dip the rice paper in warm water for two seconds, not ten. If it gets too soft, it will tear when you roll it.", "Nhúng bánh tráng quá lâu thì sao?", ["Bị rách khi cuốn", "Bị cứng lại", "Không dính", "Mất vị"], "Get + tính từ: trở nên. Too soft: mềm quá mức."),
+  D("Wash your hands before you start.", "Before + câu ở hiện tại đơn.")],
+bundau: [
+  M([["fermented", "lên men"], ["shrimp paste", "mắm tôm"], ["mild", "nhẹ, dịu"], ["give it a try", "thử xem sao"]], "Mild dùng cho mùi, vị và cả thời tiết."),
+  C("It's supposed ___ like that. Most people ___ get used to it. If not, you can have fish sauce ___.", [["to smell", "smelling", "smell"], ["eventually", "event", "eventual"], ["instead", "instead of", "in place"]], "Be supposed to + động từ. Eventually: rốt cuộc, dần dần."),
+  E("I'm not used to eat such strong food.", "eat", "eating", "Be used to + V-ing: quen với việc gì."),
+  R("Want to give it a try?", ["Sure, but just a tiny bit.", "I gave it to him.", "Try is good, yes.", "No, I don't want give."], "Just a tiny bit: nhận lời nhưng xin một chút thôi."),
+  K("The food was better than I thought.", "EXPECTED", "The food was better than ___.", ["I expected", "I had expected", "I'd expected"], "Better than I expected: ngon hơn mình tưởng."),
+  O("Is there anything a little milder?", "Có thứ gì nhẹ hơn một chút không?", "Anything + tính từ: tính từ đứng sau anything."),
+  L("The smell is the hard part. Hold your breath, take a small bite, and don't think about it. By the third bite, you'll want more.", "Theo người nói, phần khó nhất là gì?", ["Cái mùi", "Vị cay", "Giá tiền", "Miếng đầu quá to"], "The hard part: phần khó. By the third bite: tới miếng thứ ba."),
+  D("Something smells a little strange.", "Smell + tính từ. A little làm câu chê nhẹ đi.")],
+che: [
+  M([["recommend", "gợi ý, giới thiệu"], ["dessert", "món tráng miệng"], ["share", "ăn chung, chia nhau"], ["change your mind", "đổi ý"]], "Dessert có hai chữ s và nhấn âm hai. Desert là sa mạc, nhấn âm đầu."),
+  C("Che is a sweet dessert ___ beans and jelly. It's ___ in a tall glass, and it's perfect ___ a hot day.", [["with", "by", "of"], ["served", "serving", "serves"], ["on", "in", "at"]], "Be served in: được dọn trong. On a hot day: vào một ngày nóng."),
+  E("I never have eaten sweet beans before.", "never", "đổi chỗ: I have never eaten", "Never đứng giữa have và quá khứ phân từ."),
+  R("Which one would you like, dear?", ["I can't decide. What do you recommend?", "Yes, I would.", "I like you too.", "One is a number."], "What do you recommend? cứu bạn khi thực đơn quá dài."),
+  W("Everything here looks so ___!", "COLOR", ["colorful", "colourful"], "Color + ful: nhiều màu sắc."),
+  O("Can I have one of everything?", "Cho mình mỗi thứ một phần được không?", "Can I have...?: xin hoặc gọi món."),
+  L("The green one is pandan jelly, and the yellow one is mung bean. If you don't like it too sweet, ask for more ice.", "Nếu không thích quá ngọt thì nên làm gì?", ["Xin thêm đá", "Chọn loại màu xanh", "Bỏ đậu", "Thêm nước cốt dừa"], "Ask for: xin, yêu cầu."),
+  D("How do you say this in English?", "How do you say... in English?: câu hỏi từ vựng nên thuộc lòng.")],
+caphe: [
+  M([["drip", "nhỏ giọt"], ["to go", "mua mang đi"], ["in a rush", "đang vội"], ["condensed milk", "sữa đặc"]], "Người Mỹ nói to go. Người Anh nói takeaway."),
+  C("It ___ about five minutes. If you try ___ it up, you ___ make a mess.", [["takes", "spends", "needs to"], ["to speed", "speeding of", "speed"], ["might", "must to", "are"]], "It takes + thời gian. Might: có thể sẽ."),
+  E("I haven't sat still since months.", "since", "in, hoặc for", "Since đi với mốc thời gian. Khoảng thời gian dùng for hoặc in."),
+  R("Can we get it to go?", ["I'm afraid not. This kind takes a while.", "Yes, it goes.", "Go where?", "You can go now."], "I'm afraid not: từ chối nhẹ nhàng, hay dùng khi làm việc."),
+  K("We don't need to hurry.", "RUSH", "We're not in ___.", ["a rush", "any rush"], "In a rush bằng nghĩa với in a hurry."),
+  O("Is there any way to speed it up?", "Có cách nào cho nhanh hơn không?", "Đại từ it đứng giữa speed và up."),
+  L("I moved our meeting to three thirty, so we have an extra half hour. Let's sit down and get a real coffee.", "Cuộc họp giờ bắt đầu lúc mấy giờ?", ["Ba giờ rưỡi", "Ba giờ", "Bốn giờ", "Hai giờ rưỡi"], "Move a meeting to...: dời cuộc họp sang giờ khác."),
+  D("I'd like an iced coffee with milk.", "Iced coffee: cà phê đá. I'd like lịch sự hơn I want.")],
+mamcom: [
+  M([["elders", "người lớn tuổi trong nhà"], ["thanks for having me", "cảm ơn đã mời tôi"], ["take a bite", "cắn một miếng"], ["overdo it", "làm quá"]], "Thanks for having me: nói khi tới và cả khi ra về."),
+  C("In my family, younger people invite the elders ___ they eat. We share all the ___, and nobody eats ___.", [["before", "until", "during"], ["dishes", "dish", "foods plate"], ["alone", "lonely", "only"]], "Alone: một mình. Lonely: cô đơn."),
+  E("Thanks for have me tonight.", "have", "having", "Sau giới từ for dùng V-ing."),
+  R("Would you like another bowl?", ["It's delicious, but I'm really full.", "Yes, I'm a bowl.", "Another is there.", "No, I don't like you."], "Khen trước rồi mới từ chối: rất hợp khi ăn ở nhà người khác."),
+  K("Is it OK if I start eating?", "MIND", "Do you ___ I start eating?", ["mind if"], "Do you mind if I...? Muốn đồng ý thì đáp: Not at all."),
+  O("How do I say it in Vietnamese?", "Câu đó tiếng Việt nói sao?", "How do I say + từ + in + ngôn ngữ."),
+  L("Before dinner, we say a few words to invite our grandparents. It sounds formal, but it only takes five seconds, and it makes them happy.", "Việc mời cơm mất bao lâu?", ["Năm giây", "Năm phút", "Mười lăm giây", "Cả bữa ăn"], "It only takes...: chỉ mất có..."),
+  D("Please take off your shoes.", "Take off: cởi ra. Put on: mang vào.")],
+lau: [
+  M([["split the bill", "chia tiền"], ["it's on me", "để tôi mời"], ["the check", "hóa đơn ở nhà hàng"], ["be in charge of", "phụ trách"]], "Người Mỹ xin the check, người Anh xin the bill. Riêng split the bill thì cả hai đều dùng."),
+  C("Leo was in charge ___ the shrimp. When the check ___, the boss said it was his ___.", [["of", "for", "with"], ["arrived", "arrives", "has arrived"], ["treat", "treatment", "trick"]], "It's my treat: tôi đãi. Treatment là sự điều trị."),
+  E("Why don't we splitting the bill?", "splitting", "split", "Why don't we + động từ nguyên mẫu."),
+  R("Put your card away. It's on me tonight.", ["Are you sure? Thank you so much!", "On you where?", "Yes, it is on you.", "I don't see it."], "Are you sure? rồi cảm ơn: vừa đủ khách sáo."),
+  K("I'll pay for dinner tonight.", "ME", "Dinner is ___ tonight.", ["on me"], "On me: tôi trả."),
+  O("Could we get the check, please?", "Cho chúng tôi xin hóa đơn được không?", "Câu lịch sự để xin tính tiền ở Mỹ."),
+  L("OK, the total is ninety dollars, and there are six of us, so that's fifteen each. Leo, you still owe me from last week.", "Mỗi người trả bao nhiêu?", ["15 đô la", "50 đô la", "6 đô la", "90 đô la"], "Fifteen nhấn âm sau, fifty nhấn âm đầu. Owe: còn nợ."),
+  D("Great work on the project, everyone.", "Great work on + việc: lời khen thường nghe ở văn phòng.")],
+trungthu: [
+  M([["be allergic to", "dị ứng với"], ["nut-free", "không có hạt"], ["full moon", "trăng tròn"], ["label", "nhãn"]], "Danh từ + free: không chứa. Sugar-free là không đường."),
+  C("Dana is allergic ___ nuts, so she always asks ___ she tries something new. ___ thing she asked!", [["to", "with", "of"], ["before", "after", "until"], ["Good", "Well", "Nice of"]], "Good thing + câu: may mà."),
+  E("Does it has any nuts in it?", "has", "have", "Đã có does thì dùng have."),
+  R("Would you like a slice?", ["I'd love to, but I'm allergic to nuts.", "I slice it yesterday.", "Yes, I would like to you.", "It's a slice, thank you."], "I'd love to, but...: từ chối mà vẫn ấm áp."),
+  W("Thank you for the gift. The box is ___!", "BEAUTY", "beautiful", "Sau is cần tính từ: beautiful."),
+  O("Does it have any nuts in it?", "Trong này có hạt gì không?", "Câu hỏi thành phần, thay nuts bằng meat, milk, alcohol đều được."),
+  L("We ordered sixty boxes for our clients. Forty are mung bean, and the rest have mixed nuts, so please check the label before you give one away.", "Bao nhiêu hộp có hạt?", ["20", "40", "60", "16"], "The rest: phần còn lại. Sáu mươi trừ bốn mươi còn hai mươi."),
+  D("I'm allergic to nuts.", "Câu an toàn nên nhớ. Thay nuts bằng thứ bạn dị ứng.")],
+banhchung: [
+  M([["sticky rice", "gạo nếp, xôi"], ["stay up", "thức khuya"], ["wrap", "gói"], ["lucky money", "tiền lì xì"]], "Stay up là cố ý thức. Wake up là thức dậy."),
+  C("We ___ up all night to watch the fire. The cakes boiled ___ ten hours, and in the morning they were ___.", [["stayed", "stay", "were staying"], ["for", "since", "during"], ["ready", "already", "readily"]], "For + khoảng thời gian. Ready: đã xong."),
+  E("Someone have to watch the fire.", "have", "has", "Someone, everyone, nobody đi với động từ số ít."),
+  R("Were you sleeping?", ["No, I was just resting my eyes.", "Yes, I sleep tomorrow.", "I'm sleeping bag.", "No, I didn't sleeping."], "Rest my eyes: câu chống chế kinh điển khi ngủ gật."),
+  K("I can do it. Go to bed.", "HANDLE", "I can ___. Go to bed.", ["handle it", "handle this", "handle that"], "Handle: lo liệu, xử lý. Rất hay dùng ở chỗ làm."),
+  O("It should be square, like the earth.", "Nó phải vuông, tượng trưng cho đất.", "Should be: nên là, phải là. Like: giống như."),
+  L("In the old story, a prince was too poor to buy rare food for the king, so he made simple cakes from rice. The king liked them best.", "Vì sao hoàng tử làm bánh từ gạo?", ["Vì nghèo, không mua được món quý", "Vì vua yêu cầu", "Vì hoàng tử là đầu bếp", "Vì năm đó được mùa"], "Too + tính từ + to + động từ: quá... nên không thể."),
+  D("Happy New Year to you and your family.", "Lời chúc dùng được cả với đồng nghiệp và khách hàng.")]
+  };
+})());

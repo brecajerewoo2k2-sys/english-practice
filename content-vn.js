@@ -1,4 +1,4 @@
-// Khắp Việt Nam: mỗi nơi một truyện, 2 khung mở đầu rồi rẽ sang một trong hai kết (e.a, e.b).
+// Around Vietnam: mỗi nơi một truyện, 2 khung mở đầu rồi rẽ sang một trong hai kết (e.a, e.b).
 // Khung: v(bối cảnh, người, tiền cảnh, lời dẫn, thoại, tả mẫu, từ gợi ý). Khung thứ hai có br: hai câu đều đúng, mỗi câu mở một kết.
 const v = (bg, c, fore, cap, say, d, k, br) => ({ ...build(bg, c, fore), cap, say, d, k, ...(br ? { br } : {}) });
 const VN = [
@@ -172,4 +172,4 @@ const VN = [
     v("phuquoc", [["Mai", 112, "face", "sad", "phone"], ["Leo", 288, "hold", "grin", "camera"]], [], ["The email finally loads.", "Cuối cùng email cũng tải xong."], [["Mai", "It says: enjoy your vacation.", "Nó ghi: chúc kỳ nghỉ vui vẻ."], ["Leo", "Don't worry. I got the sunset on camera.", "Đừng lo. Mình chụp được hoàng hôn rồi."]],
       "The woman looks sad because the email wasn't important. Her friend is holding a camera with a photo of the sunset. She should have enjoyed the moment.", ["sad", "important", "camera", "photo", "should have"])] } }
 ];
-TOPICS.unshift({ id: "vn", name: "Khắp Việt Nam", s: VN });
+TOPICS.unshift({ id: "vn", name: "Around Vietnam", s: VN });

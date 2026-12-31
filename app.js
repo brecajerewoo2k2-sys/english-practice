@@ -127,7 +127,7 @@ function nextLesson() {
   for (const l of LEVELS.slice(LEVELS.indexOf(lvl(P.level)))) for (const id of lessonIds(l)) if (!(P.best[id] >= PASS)) return id;
   return null;
 }
-const lessonOf = id => { const [a, n, m, z] = id.split("-"); if (z === "lt") { const v = n === "vn" && VN[m - 1]; return v && { t: `Bài tập ${v.place}`, q: EX[v.id] }; } return a === "w" ? TRACKS.find(t => t.id === n)?.units[m - 1] : lvl(a)?.lessons[n - 1]; };
+const lessonOf = id => { const [a, n, m, z] = id.split("-"); if (z === "lt") { const v = n === "vn" ? VN[m - 1] : n === "eat" && EAT[m - 1]; return v && { t: `Bài tập ${v.place || v.dish}`, q: EX[v.id] }; } return a === "w" ? TRACKS.find(t => t.id === n)?.units[m - 1] : lvl(a)?.lessons[n - 1]; };
 const workIds = TRACKS.flatMap(t => t.units.map((_, i) => `w-${t.id}-${i + 1}`));
 const homeOf = id => id.startsWith("w-") ? "cong-viec" : id.slice(0, 2);
 const me = s => s.g ? s.r.lines[1][0] : "You"; // vai của người học trong hội thoại
@@ -139,7 +139,7 @@ function home() {
     <h1 tabindex="-1">Chào ${esc(PROFILE.name)}, hôm nay lên tầng mấy?</h1>
     <p>Đọc truyện tranh, luyện hội thoại công việc, hoặc chọn một tầng để học nền tảng từ A1 đến C1.</p>
     <p class="mine">${mine ? `Level của bạn: ${mine.id.toUpperCase()}, ${mine.name.toLowerCase()}` : "Chưa biết Level của bạn. Làm 10 câu để trang gợi ý tầng bắt đầu."}</p>
-    <div class="acts"><a class="btn" href="#ho-chieu">${ROUTE.some(has) ? `Hành trình: ${ROUTE.filter(has).length}/20 tem` : "Đi du lịch, sưu tập tem"}</a><a class="btn alt" href="#${nw || "cong-viec"}">${nw ? "Hội thoại: " + lessonOf(nw).t : "Luyện hội thoại công việc"}</a>${mine ? (nx ? `<a class="btn alt" href="#${nx}">Học tiếp: ${lessonOf(nx).t}</a>` : "") + `<a class="btn alt" href="#xep-level">Xếp lại Level</a>` : `<a class="btn alt" href="#xep-level">Làm bài xếp Level</a>`}</div>${mascot()}
+    <div class="acts"><a class="btn" href="#ho-chieu">${ROUTE.some(has) ? `Hành trình: ${ROUTE.filter(has).length}/20 tem` : "Đi du lịch, sưu tập tem"}</a><a class="btn alt" href="#am-thuc">${EAT.some((_, i) => done(i)) ? `Sổ bếp: ${EAT.filter((_, i) => done(i)).length}/12 món` : "Sưu tập món ăn"}</a><a class="btn alt" href="#${nw || "cong-viec"}">${nw ? "Hội thoại: " + lessonOf(nw).t : "Luyện hội thoại công việc"}</a>${mine ? (nx ? `<a class="btn alt" href="#${nx}">Học tiếp: ${lessonOf(nx).t}</a>` : "") + `<a class="btn alt" href="#xep-level">Xếp lại Level</a>` : `<a class="btn alt" href="#xep-level">Làm bài xếp Level</a>`}</div>${mascot()}
    </div><div><div class="tower"><div class="shaft"><div class="car" style="--f:${f}"><b>${up[f].id.toUpperCase()}</b></div></div><div>${up.map((l, i) =>
     `<a class="floor" href="#${l.id}" data-f="${i}">${scene(l.id)}<span><b class="code">${l.id.toUpperCase()}</b>${l.name}<br>${passed(l)}/${l.lessons.length} bài đạt</span></a>`).join("")}</div></div><div class="ground"></div></div></div></section>${storyBand(true)}${workBand()}`;
 }
@@ -155,9 +155,9 @@ const storyOf = (id, b = S?.id === id && S.br) => {
   return { ...s, p: [s.p[0], { ...s.p[1], ch: { who: f.who, q: f.q, vi: o[1], o: [[o[0], o[2]]], fork: f.o } }, ...s.e[b]] };
 };
 const card = id => { const s = storyOf(id), has = k => P.best[id + k] != null; return `<a class="card" href="#${id}"><span class="pic still">${art(s.p[has("") ? 3 : 0].a)}</span><b>${s.t}</b><span class="mute" lang="en">${s.en}</span><span class="tags"><i>${s.lv}</i>${s.e ? `<i>2 kết</i>` : ""}${[["", "Đọc"], ...(hasEx(id) ? [["-lt", "Bài tập"]] : []), ["-nghe", "Nghe chép"], ["-ta", "Tả tranh"]].map(([k, t]) => `<i class="${has(k) ? "done" : ""}">${t}${has(k) ? " ✓" : ""}</i>`).join("")}</span></a>`; };
-const others = TOPICS.filter(t => t.id !== "vn");
+const others = TOPICS.filter(t => t.id !== "vn" && t.id !== "eat");
 const exBand = () => `<section class="band"><div class="in"><h2>Bài tập theo điểm đến</h2><p class="mute">Mỗi nơi 8 câu: ghép từ, điền chỗ trống, tìm lỗi, đáp lời, viết lại câu, xếp câu, nghe hiểu, nghe chép.</p><div class="tracks">${[0, 1].map(c => `<div>${ROUTE.slice(c * 10, c * 10 + 10).map(i => row(`${vid(i)}-lt-quiz`, VN[i].place, `${VN[i].lv}. ${VN[i].t}`)).join("")}</div>`).join("")}</div></div></section>`;
-const storyBand = one => `${mapBand()}<section class="band"><div class="in"><div class="head"><h2>${one ? "Truyện theo chủ đề" : "Các chủ đề khác"}</h2>${one ? `<a href="#truyen">Xem cả ${storyIds.length} truyện</a>` : ""}</div>${one
+const storyBand = one => `${mapBand()}${foodBand()}<section class="band"><div class="in"><div class="head"><h2>${one ? "Truyện theo chủ đề" : "Các chủ đề khác"}</h2>${one ? `<a href="#truyen">Xem cả ${storyIds.length} truyện</a>` : ""}</div>${one
   ? `<div class="cards">${others.map(t => card(t.s.map((_, i) => `t-${t.id}-${i + 1}`).find(id => P.best[id] == null) || `t-${t.id}-1`)).join("")}</div>`
   : others.map(t => `<h3 class="topic">${t.name}</h3><div class="cards two">${t.s.map((_, i) => card(`t-${t.id}-${i + 1}`)).join("")}</div>`).join("")}</div></section>`;
 // Bản đồ. Đường viền giản lược từ dữ liệu Natural Earth.
@@ -176,7 +176,7 @@ const peekCard = i => { const s = VN[i], id = vid(i), ends = ["a", "b"].filter(b
 const mapBand = () => {
   const done = VN.filter((_, i) => P.best[vid(i)] != null).length;
   pin ??= Math.max(0, VN.findIndex((_, i) => P.best[vid(i)] == null));
-  return `<section class="band tour"><div class="in"><div class="head"><h2>Khắp Việt Nam</h2><a href="#ho-chieu">Hộ chiếu: ${done}/${VN.length} tem</a></div><div class="mapw"><div class="map"><svg viewBox="0 0 480 550" aria-hidden="true"><path class="land" d="${LAND}"/><path class="way" d="M${ROUTE.map(i => xy(VN[i].at).map(n => n.toFixed(1)).join(" ")).join("L")}"/><g class="isl">${isles(112, 16.5, 6)}${isles(114, 10, 8)}<circle cx="${xy([103.97, 10.22])[0]}" cy="${xy([103.97, 10.22])[1]}" r="5"/></g><g class="seat" text-anchor="middle"><text x="388" y="288">Hoàng Sa</text><text x="416" y="512">Trường Sa</text><text x="372" y="190">Biển Đông</text></g></svg>${VN.map((s, i) => `<button class="pin ${left.has(s.id) ? "lf" : s.id === "phuquoc" ? "btm" : ""} ${P.best[vid(i)] != null ? "ok" : ""} ${i === pin ? "on" : ""}" data-pin="${i}" style="${spot(i)}" aria-pressed="${i === pin}"><i></i><span${nudge[s.id] ? ` style="transform:translate(${nudge[s.id]})"` : ""}>${s.id === "saigon" ? "TP.HCM" : s.place}</span></button>`).join("")}<div class="me" style="${spot(pin)}" aria-hidden="true">${face("grin")}</div></div><div id="peekc" aria-live="polite">${peekCard(pin)}</div></div><div class="chips">${ROUTE.map(i => `<button data-pin="${i}" class="${P.best[vid(i)] != null ? "ok" : ""} ${i === pin ? "on" : ""}" aria-pressed="${i === pin}">${VN[i].place}</button>`).join("")}</div><div id="guide">${guide(pin)}</div></div></section>`;
+  return `<section class="band tour"><div class="in"><div class="head"><h2 lang="en">Around Vietnam</h2><a href="#ho-chieu">Hộ chiếu: ${done}/${VN.length} tem</a></div><div class="mapw"><div class="map"><svg viewBox="0 0 480 550" aria-hidden="true"><path class="land" d="${LAND}"/><path class="way" d="M${ROUTE.map(i => xy(VN[i].at).map(n => n.toFixed(1)).join(" ")).join("L")}"/><g class="isl">${isles(112, 16.5, 6)}${isles(114, 10, 8)}<circle cx="${xy([103.97, 10.22])[0]}" cy="${xy([103.97, 10.22])[1]}" r="5"/></g><g class="seat" text-anchor="middle"><text x="388" y="288">Hoàng Sa</text><text x="416" y="512">Trường Sa</text><text x="372" y="190">Biển Đông</text></g></svg>${VN.map((s, i) => `<button class="pin ${left.has(s.id) ? "lf" : s.id === "phuquoc" ? "btm" : ""} ${P.best[vid(i)] != null ? "ok" : ""} ${i === pin ? "on" : ""}" data-pin="${i}" style="${spot(i)}" aria-pressed="${i === pin}"><i></i><span${nudge[s.id] ? ` style="transform:translate(${nudge[s.id]})"` : ""}>${s.id === "saigon" ? "TP.HCM" : s.place}</span></button>`).join("")}<div class="me" style="${spot(pin)}" aria-hidden="true">${face("grin")}</div></div><div id="peekc" aria-live="polite">${peekCard(pin)}</div></div><div class="chips">${ROUTE.map(i => `<button data-pin="${i}" class="${P.best[vid(i)] != null ? "ok" : ""} ${i === pin ? "on" : ""}" aria-pressed="${i === pin}">${VN[i].place}</button>`).join("")}</div><div id="guide">${guide(pin)}</div></div></section>`;
 };
 // ---------- Hộ chiếu và tem ----------
 const has = i => P.best[vid(i)] != null, gold = i => P.best[vid(i) + "-lt"] >= PASS;
@@ -208,8 +208,8 @@ function riddle() {
 const detail = l => { const i = CARD; if (i == null || legOf(i) !== l) return ""; const s = VN[i], id = vid(i);
   return `<div class="cdet" aria-live="polite">${has(i) ? `<h3>Bưu thiếp từ ${s.place}</h3>${post(i)}<div class="acts"><a class="btn alt" href="#${id}">Đọc lại truyện</a>${gold(i) ? "" : `<a class="btn" href="#${id}-lt-quiz">Làm bài tập để lên tem vàng</a>`}</div>` : `<h3>${s.place}: ${s.t}</h3><p>Trang này còn trống. Đọc xong truyện là có tem.</p><div class="acts"><a class="btn" href="#${id}">Đọc truyện</a></div>`}</div>`; };
 function passPage(keep) {
-  const n = ROUTE.filter(has).length, met = P.best["trip-open"] != null || n > 0, stay = keep || !!$("#book");
-  main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1" class="ph1">Hộ chiếu của ${esc(PROFILE.name)}</h1><div class="desk"><div id="book" class="book" role="group" aria-label="Cuốn hộ chiếu"></div></div><div id="bnav" class="bnav"></div><div id="under" aria-live="polite"></div></div></section>
+  const n = ROUTE.filter(has).length, met = P.best["trip-open"] != null || n > 0, stay = keep || !!$("#book[data-b=pass]"); KB = false;
+  main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1" class="ph1">Hộ chiếu của ${esc(PROFILE.name)}</h1><div class="desk"><div id="book" data-b="pass" class="book" role="group" aria-label="Cuốn hộ chiếu"></div></div><div id="bnav" class="bnav"></div><div id="under" aria-live="polite"></div></div></section>
   ${n === 20 ? `<section class="band"><div class="in"><h2>Đoạn kết: trang hai mươi mốt</h2>${comic(TRIP.end)}<div class="acts"><button class="btn" data-make21>Viết chuyến đi tiếp theo với Claude</button></div></div></section>` : ""}
   <section class="band"><div class="in">${met ? riddle() + `<details class="prol"><summary>Xem lại đoạn mở đầu</summary>${comic(TRIP.open)}</details>` : `<h2>Cuốn hộ chiếu trống của bà</h2>${comic(TRIP.open)}<div class="acts"><button class="btn" data-depart>Nhận hộ chiếu, lên đường</button><button class="link" data-openread>Nghe cả đoạn</button></div>`}</div></section>`;
   if (stay) return setBook();
@@ -228,7 +228,9 @@ let BK = 0, FLIP = null, openT; // trang đang mở, lượt lật đang chạy
 const wide = () => innerWidth > 760, one = k => wide() ? Math.ceil(k / 2) * 2 : k;
 const LEAF = [[0, 3], [3, 6], [6, 11], [11, 15], [15, 18], [18, 20]];
 const pageOf = i => 3 + LEAF.findIndex(([f, t]) => ROUTE.indexOf(i) >= f && ROUTE.indexOf(i) < t);
+const lastPage = () => KB ? 14 : 8;
 function pageHtml(k) {
+  if (KB) return cookHtml(k);
   const n = ROUTE.filter(has).length, g = ROUTE.filter(gold).length;
   if (k === 0) return `<button class="sheet cover" data-turn="1" aria-label="Mở hộ chiếu"><span>English Practice</span>${EMBLEM}<b>HỘ CHIẾU</b><span lang="en">TRAVEL PASSPORT</span><i></i></button>`;
   if (k === 1) return `<div class="sheet paper lf">${idPage(n, g)}<p class="pgn">1</p></div>`;
@@ -236,21 +238,21 @@ function pageHtml(k) {
   const [f, t] = LEAF[k - 3], l = legOf(ROUTE[f]);
   return `<div class="sheet paper ${k % 2 ? "lf" : "rt"}"><p class="pt">${l.t.split(": ")[1]}</p><div class="album ${t - f < 5 && k < 7 ? "few" : ""}">${ROUTE.slice(f, t).map(slot).join("")}${k === 8 ? `<div class="slot p21 ${n === 20 ? "on" : ""}"><b>21</b><span>${n === 20 ? "Trang của bạn" : "Mở khi đủ 20 tem"}</span></div>` : ""}</div><p class="pgn">${k}</p></div>`;
 }
-const under = () => { const k = one(BK), ls = TRIP.legs.filter(l => [k, wide() ? k - 1 : k].some(x => x > 2 && legOf(ROUTE[LEAF[x - 3][0]]) === l)); return ls.map(l => detail(l) + (legDone(l) ? `<div class="letter"><h3>Thư của bà: đủ tem ${l.t.split(": ")[1]}</h3><div class="rq">${spk(l.en)}<p lang="en">${l.en}</p></div><p class="mute">${l.vi}</p></div>` : "")).join(""); };
+const under = () => { if (KB) return cookUnder(); const k = one(BK), ls = TRIP.legs.filter(l => [k, wide() ? k - 1 : k].some(x => x > 2 && legOf(ROUTE[LEAF[x - 3][0]]) === l)); return ls.map(l => detail(l) + (legDone(l) ? `<div class="letter"><h3>Thư của bà: đủ tem ${l.t.split(": ")[1]}</h3><div class="rq">${spk(l.en)}<p lang="en">${l.en}</p></div><p class="mute">${l.vi}</p></div>` : "")).join(""); };
 function setBook() {
   const b = $("#book"); if (!b) return; FLIP = null; BK = one(BK);
   b.innerHTML = `<div class="half lp">${wide() && BK ? pageHtml(BK - 1) : ""}</div><div class="half rp">${pageHtml(BK)}</div>`;
-  b.className = `book ${BK ? "open" : ""}`; bookNav();
+  b.className = `book ${KB ? "kb" : ""} ${BK ? "open" : ""}`; bookNav();
 }
 function bookNav() {
-  const k = one(BK), last = 8, tab = [["Bìa", 0], ["Thông tin", 1], ["Miền Bắc", 3], ["Miền Trung", 5], ["Miền Nam", 7]], cur = tab.filter(t => one(t[1]) <= k).at(-1);
+  const k = one(BK), last = lastPage(), tab = KB ? [["Bìa", 0], ["Mục lục", 1], ["Món ngoài phố", 3], ["Quây quần và lễ Tết", 11]] : [["Bìa", 0], ["Thông tin", 1], ["Miền Bắc", 3], ["Miền Trung", 5], ["Miền Nam", 7]], cur = tab.filter(t => one(t[1]) <= k).at(-1);
   $("#bnav").innerHTML = `<button class="btn alt" data-turn="-1" ${k ? "" : "disabled"}>Trang trước</button><div class="btabs">${tab.map(t => `<button data-page="${t[1]}" ${t === cur ? 'aria-current="page"' : ""}>${t[0]}</button>`).join("")}</div><button class="btn alt" data-turn="1" ${k < last ? "" : "disabled"}>Trang sau</button>`;
   $("#under").innerHTML = under();
 }
 // Lật tới trang k: tờ giấy quay quanh gáy, mặt trước là trang cũ, mặt sau là trang mới.
 function flipTo(k) {
   clearTimeout(openT); if (FLIP) { FLIP(); }
-  k = Math.max(0, Math.min(8, one(k))); const from = one(BK), b = $("#book"); if (!b || k === from) return;
+  k = Math.max(0, Math.min(lastPage(), one(k))); const from = one(BK), b = $("#book"); if (!b || k === from) return;
   const fwd = k > from, w = wide(); CARD = null; BK = k;
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) { setBook(); return stampDone(); }
   const L = b.querySelector(".lp"), R = b.querySelector(".rp"), leaf = document.createElement("div"), html = x => w && x === 0 ? "" : pageHtml(w ? x - 1 : x);
@@ -262,13 +264,56 @@ function flipTo(k) {
   const T = setTimeout(() => FLIP?.(), 1000);
   FLIP = () => { clearTimeout(T); leaf.remove(); setBook(); stampDone(); };
 }
-const stampDone = () => { if (NEW != null && Math.ceil(pageOf(NEW) / (wide() ? 2 : 1)) === Math.ceil(BK / (wide() ? 2 : 1))) { const i = NEW; setTimeout(() => { if (NEW === i) NEW = null; }, 1400); } };
+const stampDone = () => { if (KB) { setTimeout(() => NEWC = null, 1400); return; } if (NEW != null && Math.ceil(pageOf(NEW) / (wide() ? 2 : 1)) === Math.ceil(BK / (wide() ? 2 : 1))) { const i = NEW; setTimeout(() => { if (NEW === i) NEW = null; }, 1400); } };
 let tx = null;
 main.addEventListener("touchstart", e => { tx = e.target.closest("#book") ? e.touches[0].clientX : null; }, { passive: true });
 main.addEventListener("touchend", e => { if (tx == null) return; const d = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(d) > 50) flipTo(one(BK) + (d < 0 ? 1 : -1) * (wide() ? 2 : 1)); }, { passive: true });
 addEventListener("keydown", e => { if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && $("#book") && !e.target.closest("input,textarea,select")) flipTo(one(BK) + (e.key === "ArrowRight" ? 1 : -1) * (wide() ? 2 : 1)); });
 let wasWide = wide(); addEventListener("resize", () => { if (wasWide !== wide()) { wasWide = wide(); setBook(); } });
-const redoPass = sel => { const y = scrollY; FLIP?.(); passPage(true); scrollTo(0, y); $(sel)?.focus({ preventScroll: true }); };
+const redoPass = sel => { const y = scrollY; FLIP?.(); (KB ? cookPage : passPage)(true); scrollTo(0, y); $(sel)?.focus({ preventScroll: true }); };
+// ---------- Around the Table: sổ bếp và công thức ----------
+let KB = false, NEWC = null, RIC = null; // đang mở sổ bếp, món vừa có, câu đố món
+const cid = i => `t-eat-${i + 1}`, done = i => P.best[cid(i)] != null, star = i => P.best[cid(i) + "-lt"] >= PASS;
+const cooked = () => EAT.filter((_, i) => done(i)).length, partOf = i => COOK.parts.find(p => i >= p.from && i < p.to), partDone = p => EAT.slice(p.from, p.to).every((_, k) => done(p.from + k));
+const STAR = `<svg class="cstar" viewBox="-20 -20 40 40" role="img" aria-label="Sao bếp vàng"><circle r="18" fill="#f6c343" stroke="#fff" stroke-width="2.500"/><path fill="#7a1626" d="M0-12l3.500 7.500 8.500 1-6.200 5.700 1.600 8.300L0 6.500l-7.400 4 1.600-8.300L-12-3.500l8.500-1z"/></svg>`;
+const foodBand = () => `<section class="band"><div class="in"><div class="head"><h2 lang="en">Around the Table</h2><a href="#am-thuc">Sổ bếp: ${cooked()}/${EAT.length} món</a></div><p class="mute">Mười hai món Việt, mỗi món một truyện hai kết, 8 câu bài tập và một công thức bằng tiếng Anh.</p><div class="menu">${EAT.map((s, i) => `<a class="dishc" href="#${cid(i)}"><span class="dpic">${dishPic(s.id)}${star(i) ? STAR : ""}</span><b>${s.dish}</b><span class="mute">${s.lv}${done(i) ? ". Đã có công thức" : ""}</span></a>`).join("")}</div></div></section>`;
+function cookHtml(k) {
+  const n = cooked(), g = EAT.filter((_, i) => star(i)).length;
+  if (k === 0) return `<button class="sheet cover cook" data-turn="1" aria-label="Mở sổ bếp"><span>English Practice</span><svg viewBox="-84 -76 168 116" aria-hidden="true">${DISH.lau}</svg><b>SỔ BẾP</b><span lang="en">AROUND THE TABLE</span></button>`;
+  if (k === 1) return `<div class="sheet paper cp lf"><p class="pt">Bếp trưởng ${esc(PROFILE.name)}</p><p class="nbig">${n}<small>/${EAT.length} món</small></p><div class="bar trip" role="img" aria-label="${n} trên ${EAT.length} món">${EAT.map((_, i) => `<i class="${done(i) ? star(i) ? "g" : "y" : ""}"></i>`).join("")}</div><ul class="rules"><li><b>Trang mờ</b> là món bạn chưa nếm. Đọc xong truyện thì công thức hiện ra.</li><li><b>Sao bếp vàng</b> dành cho món bạn đã qua bài tập, từ ${PASS}%. Bạn có ${g} sao.</li></ul><p class="pgn">1</p></div>`;
+  if (k === 2) return `<div class="sheet paper cp rt"><p class="pt">Mục lục</p><ol class="toc">${EAT.map((s, i) => `<li><button data-page="${i + 3}" class="${done(i) ? "" : "no0"}"><span>${s.dish}</span><i></i><b>${i + 3}</b></button></li>`).join("")}</ol><p class="pgn">2</p></div>`;
+  const i = k - 3, s = EAT[i], r = COOK.at[s.id], ok = done(i);
+  return `<div class="sheet paper cp ${k % 2 ? "lf" : "rt"} ${ok ? "" : "blank"} ${NEWC === i ? "fresh" : ""}"><p class="pt">${s.dish}</p><div class="rpic">${dishPic(s.id)}${star(i) ? STAR : ""}</div>${ok
+    ? `<div class="rec" lang="en"><p class="rt0">${r.time}</p><ul>${r.g.map(x => `<li>${x[0]}</li>`).join("")}</ul><ol>${r.s.map(x => `<li>${x[0]}</li>`).join("")}</ol></div>`
+    : `<div class="rec wash" aria-hidden="true">${[62, 48, 70, 40].map(w => `<i style="width:${w}%"></i>`).join("")}<b></b>${[92, 80, 95, 74].map(w => `<i style="width:${w}%"></i>`).join("")}</div>`}<p class="pgn">${k}</p></div>`;
+}
+const cookSee = i => { const s = EAT[i], r = COOK.at[s.id], id = cid(i); return `<div class="cdet"><h3>${s.dish}</h3>${done(i)
+  ? `<button class="link" data-recipe="${i}">Nghe các bước nấu</button><ul class="ingr">${r.g.map(([e, v]) => `<li>${spk(e)}<span><b lang="en">${e}</b><br><span class="mute">${v}</span></span></li>`).join("")}</ul><ol class="steps">${r.s.map(([e, v]) => `<li><span lang="en">${e}</span><br><span class="mute">${v}</span></li>`).join("")}</ol><div class="acts">${star(i) ? "" : `<a class="btn" href="#${id}-lt-quiz">Làm bài tập lấy sao vàng</a>`}<a class="btn alt" href="#${id}">Đọc lại truyện</a></div>`
+  : `<p>${s.t}. ${s.lv}. Trang này còn trống. Đọc xong truyện là có công thức.</p><div class="acts"><a class="btn" href="#${id}">Đọc truyện</a></div>`}</div>`; };
+const cookUnder = () => { const k = one(BK), at = (wide() ? [k - 1, k] : [k]).filter(x => x > 2 && x < 15).map(x => x - 3); if (!at.length) return "";
+  const last = COOK.parts.find(p => at.includes(p.to - 1) && partDone(p));
+  return `<div class="sees">${at.map(cookSee).join("")}</div>${last ? `<div class="letter"><h3>Thư của bà: đủ ${last.n}</h3><div class="rq">${spk(last.en)}<p lang="en">${last.en}</p></div><p class="mute">${last.vi}</p></div>` : ""}`; };
+const cookBox = (i, kind) => { const n = cooked(), p = partOf(i), s = EAT[i], r = COOK.at[s.id];
+  return `<div class="got ${HIT === "c" + i + kind ? "fresh" : ""}"><div class="gst"><div class="rpic stp">${dishPic(s.id)}${star(i) ? STAR : ""}</div></div><div><h2>${kind ? `${s.dish} đã có sao bếp vàng` : `Công thức ${s.dish} đã vào sổ bếp`}</h2><p>Bạn có ${n}/${EAT.length} công thức.${kind || star(i) ? "" : ` Đạt ${PASS}% bài tập để lấy sao bếp vàng.`}</p>${kind ? "" : `<p class="mute">Bước đầu tiên:</p><div class="rq">${spk(r.s[0][0])}<p><span lang="en">${r.s[0][0]}</span><br><span class="mute">${r.s[0][1]}</span></p></div>`}${partDone(p) ? `<p><b>Đủ ${p.n}.</b> Bà vừa gửi thư cho bạn.</p>` : ""}<div class="acts"><a class="btn" href="#am-thuc">${n === EAT.length ? "Mở đoạn kết" : "Mở sổ bếp"}</a></div></div></div>`; };
+function dishRiddle() {
+  const at = EAT.findIndex((_, i) => !done(i)); if (at < 0) return "";
+  if (RIC?.at !== at) RIC = { at, o: shuffle([at, ...shuffle(range(EAT.length).filter(i => i !== at)).slice(0, 2)]), no: [], ok: false };
+  const [e, v] = COOK.at[EAT[at].id].cl, s = EAT[at];
+  return `<div class="ridl"><div><h2>Món tiếp theo: bà tả, bạn đoán</h2><div class="rq">${spk(e)}<p class="ask" lang="en">${e}</p></div>${RIC.ok || RIC.no.length ? `<p class="mute">${v}</p>` : ""}${RIC.ok
+    ? `<div class="fb good">${face("grin")}<div><b>Đúng rồi, ${s.dish}</b><p>Đọc xong truyện là bạn có công thức.</p></div></div><div class="acts"><a class="btn" href="#${cid(at)}">Đi ăn ${s.dish.replace(/^./, c => c.toLowerCase())}</a></div>`
+    : `<div class="opts">${RIC.o.map(i => `<button data-taste="${i}" ${RIC.no.includes(i) ? "disabled" : ""} class="${RIC.no.includes(i) ? "w" : ""}">${EAT[i].dish}</button>`).join("")}</div>${RIC.no.length ? `<p role="status">Chưa phải. Đọc lại câu tả kèm bản dịch rồi đoán tiếp nhé.</p>` : ""}`}</div>
+    <div class="stage">${RIC.ok ? layers(s.p[0].a) : layers(["kitchen", who("Grandma", { at: [200, 325], r: "think", m: "smile" })])}</div></div>`;
+}
+function cookPage(keep) {
+  const n = cooked(), met = P.best["cook-open"] != null || n > 0, stay = keep || !!$("#book[data-b=cook]"); KB = true;
+  main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1" class="ph1">Sổ bếp của ${esc(PROFILE.name)}</h1><div class="desk"><div id="book" data-b="cook" class="book kb" role="group" aria-label="Cuốn sổ bếp"></div></div><div id="bnav" class="bnav"></div><div id="under" aria-live="polite"></div></div></section>
+  ${n === EAT.length ? `<section class="band"><div class="in"><h2>Đoạn kết: thêm một cái chén</h2>${comic(COOK.end)}</div></section>` : ""}
+  <section class="band"><div class="in">${met ? dishRiddle() + `<details class="prol"><summary>Xem lại đoạn mở đầu</summary>${comic(COOK.open)}</details>` : `<h2>Cuốn sổ bếp bị ướt của bà</h2>${comic(COOK.open)}<div class="acts"><button class="btn" data-cookon>Nhận sổ, đi ăn thôi</button><button class="link" data-cookread>Nghe cả đoạn</button></div>`}</div></section>${foodBand()}
+  <section class="band"><div class="in"><h2>Bài tập theo món</h2><div class="tracks">${[0, 6].map(c => `<div>${EAT.slice(c, c + 6).map((s, k) => row(`${cid(c + k)}-lt-quiz`, s.dish, `${s.lv}. ${s.t}`)).join("")}</div>`).join("")}</div></div></section>`;
+  if (stay) return setBook();
+  BK = 0; setBook(); clearTimeout(openT);
+  if (met) { const nx = EAT.findIndex((_, i) => !done(i)), to = NEWC != null ? NEWC + 3 : nx < 0 ? 14 : nx + 3; openT = setTimeout(() => { if (!BK && KB) flipTo(to); }, 700); }
+}
 function goPin(i) {
   pin = i; const m = $(".me"); m.classList.remove("fly"); m.offsetWidth; m.classList.add("fly"); m.style.cssText = spot(i);
   main.querySelectorAll("[data-pin]").forEach(x => { const on = +x.dataset.pin === i; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
@@ -276,7 +321,7 @@ function goPin(i) {
   if (innerWidth < 760) $("#peekc").scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 }
 function storiesPage() {
-  main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1">Truyện tranh tiếng Anh</h1><p>Đi khắp Việt Nam cùng Mai và các bạn. Câu bạn chọn quyết định truyện kết thế nào. Sau đó nghe chép lời thoại và tả lại bức tranh.</p></div></section>${storyBand()}${exBand()}${makerBand()}`;
+  main.innerHTML = `<section class="band sky"><div class="in"><h1 tabindex="-1">Truyện tranh tiếng Anh</h1><p>Đi khắp Việt Nam và ăn đủ món cùng Mai và các bạn. Câu bạn chọn quyết định truyện kết thế nào. Sau đó nghe chép lời thoại và tả lại bức tranh.</p></div></section>${storyBand()}${exBand()}${makerBand()}`;
 }
 const workBand = () => `<section class="band"><div class="in"><h2>Hội thoại công việc</h2><div class="tracks">${TRACKS.map(t => `<div><h3>${t.name}</h3>${t.units.map((u, i) => row(`w-${t.id}-${i + 1}`, u.t, `${u.lv}${P.best[`w-${t.id}-${i + 1}-role`] ? ", đã nhập vai" : ""}`)).join("")}</div>`).join("")}</div></div></section>`;
 function workPage() {
@@ -370,6 +415,7 @@ function finish() {
     return;
   }
   const id = Q.id.replace("-quiz", "");
+  if (/^t-eat-\d+-lt$/.test(id) && pc >= PASS && !(P.best[id] >= PASS)) { HIT = "c" + (id.split("-")[2] - 1) + "gold"; NEWC = id.split("-")[2] - 1; }
   if (/^t-vn-\d+-lt$/.test(id) && pc >= PASS && !(P.best[id] >= PASS)) { HIT = id.split("-")[2] - 1 + "gold"; NEW = id.split("-")[2] - 1; }
   Q.was = P.best[id]; P.best[id] = Math.max(P.best[id] ?? 0, pc); save();
   if (pc >= PASS) confetti();
@@ -382,11 +428,11 @@ function result() {
     top = `<h1 tabindex="-1">Gợi ý: bắt đầu từ ${l.id.toUpperCase()}</h1><p>Bạn đúng ${n}/${t} câu. ${l.id.toUpperCase()} là Level thấp nhất bạn còn sai${wrong.length ? "" : ", hoặc cao nhất trang có"}. Bài này chỉ 10 câu nên kết quả là ước lượng, bạn có thể chọn tầng khác.</p>`;
     acts = `<button class="btn" data-set="${l.id}" data-goto="1">Chọn ${l.id.toUpperCase()} làm Level của tôi</button><a class="btn alt" href="#">Tự chọn tầng</a>`;
   } else {
-    const id = Q.id.replace("-quiz", ""), ids = id.endsWith("-lt") ? ROUTE.map(i => `${vid(i)}-lt-quiz`) : id.startsWith("w-") ? workIds : LEVELS.flatMap(l => [...lessonIds(l), l.id + "-test"]), nx = ids[ids.indexOf(id.endsWith("-lt") ? id + "-quiz" : id) + 1];
+    const id = Q.id.replace("-quiz", ""), ids = id.startsWith("t-eat-") ? EAT.map((_, i) => `${cid(i)}-lt-quiz`) : id.endsWith("-lt") ? ROUTE.map(i => `${vid(i)}-lt-quiz`) : id.startsWith("w-") ? workIds : LEVELS.flatMap(l => [...lessonIds(l), l.id + "-test"]), nx = ids[ids.indexOf(id.endsWith("-lt") ? id + "-quiz" : id) + 1];
     top = `<p class="big">${n}/${t}</p><h1 tabindex="-1">${Q.retry ? "Xong phần làm lại" : pc >= PASS ? "Bạn đã qua bài này" : "Cần thêm một lượt nữa"}</h1><p>${Q.retry ? "Lượt làm lại không tính vào điểm. Muốn nâng điểm, hãy làm lại cả bài." : pc >= PASS ? `Kết quả ${pc}%, đã lưu.` : `Kết quả ${pc}%. Cần ${PASS}% để qua. Xem lại các câu sai bên dưới rồi thử lại.`}</p>`;
     acts = (wrong.length ? `<button class="btn" data-retry>Làm lại ${wrong.length} câu sai</button>` : "") + (nx && pc >= PASS ? `<a class="btn ${wrong.length ? "alt" : ""}" href="#${nx}">${nx.endsWith("test") ? "Làm bài kiểm tra cuối Level" : "Bài tiếp theo"}</a>` : "") + `<button class="btn alt" data-again>Làm lại cả bài</button>` + (id.endsWith("-lt") ? `<a class="link" href="#${id.slice(0, -3)}">Về truyện</a>` : "");
   }
-  const gi = /^t-vn-\d+-lt-quiz$/.test(Q.id) ? Q.id.split("-")[2] - 1 : -1, gb = gi >= 0 && has(gi) && gold(gi) && !Q.retry && pc >= PASS ? stampBox(gi, "gold") : gi >= 0 && !has(gi) && pc >= PASS ? `<p class="fix2 fact">Bài tập đã qua. Đọc truyện ở ${VN[gi].place} nữa là bạn có tem vàng.</p>` : ""; setTimeout(() => HIT = null);
+  let gb; const gi = /^t-vn-\d+-lt-quiz$/.test(Q.id) ? Q.id.split("-")[2] - 1 : -1; gb = gi >= 0 && has(gi) && gold(gi) && !Q.retry && pc >= PASS ? stampBox(gi, "gold") : gi >= 0 && !has(gi) && pc >= PASS ? `<p class="fix2 fact">Bài tập đã qua. Đọc truyện ở ${VN[gi].place} nữa là bạn có tem vàng.</p>` : ""; const ci = /^t-eat-\d+-lt-quiz$/.test(Q.id) ? Q.id.split("-")[2] - 1 : -1; if (ci >= 0 && pc >= PASS && !Q.retry) gb = done(ci) ? cookBox(ci, "gold") : `<p class="fix2 fact">Bài tập đã qua. Đọc truyện ${EAT[ci].dish} nữa là bạn có sao bếp vàng.</p>`; setTimeout(() => HIT = null);
   main.innerHTML = `<section class="band sky"><div class="in" style="max-width:720px">${top}<div class="acts">${acts}</div></div></section>${gb ? `<section class="band"><div class="in" style="max-width:720px">${gb}</div></section>` : ""}${wrong.length ? `<section class="band"><div class="in" style="max-width:720px"><h2>Câu cần xem lại</h2>${wrong.map(x => {
     const v = given(x);
     return `<div class="rev"><p><b>${x.q.k === "dict" ? "Nghe và chép lại" : x.q.g ? "Chọn từ cho từng chỗ trống" : x.q.k === "seq" ? "Xếp lại thứ tự hội thoại" : x.q.k === "reply" || x.q.k === "err" ? x.q.s || x.q.say : (x.q.s1 ? x.q.s1 + " " : "") + (x.q.q ? x.q.q.replace("___", "_____") : x.q.vi)}</b></p><p class="no">Bạn trả lời: ${v ? esc(v) : "bỏ qua"}</p><p class="yes">Đáp án: ${answer(x.q)}</p><p>${x.q.e}</p></div>`; }).join("")}</div></section>` : ""}`;
@@ -507,9 +553,9 @@ async function film() {
     await nap(900);
   }
 }
-const hasEx = id => id.startsWith("t-vn-");
+const hasEx = id => /^t-(vn|eat)-/.test(id);
 const tabs = () => `<div class="tabs">${[["", "Đọc truyện"], ...(hasEx(S.id) ? [["-lt-quiz", "Bài tập"]] : []), ["-nghe", "Nghe chép"], ["-ta", "Tả tranh"]].map(([k, t]) => `<a href="#${S.id}${k}" ${S.mode === k ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</div>`;
-const shell = (s, inner) => { main.innerHTML = `<section class="band"><div class="story"><a href="#truyen">Về ${s.place ? "bản đồ" : "Truyện tranh"}</a><h1 tabindex="-1" style="font-size:clamp(26px,4vw,36px);margin:8px 0 2px">${s.t}</h1><p class="mute">${s.place ? s.place + ". " : ""}${s.lv}. <span lang="en">${s.en}</span></p>${tabs()}${inner}</div></section>`; };
+const shell = (s, inner) => { main.innerHTML = `<section class="band"><div class="story"><a href="#${s.dish ? "am-thuc" : "truyen"}">Về ${s.place ? "bản đồ" : s.dish ? "sổ bếp" : "Truyện tranh"}</a><h1 tabindex="-1" style="font-size:clamp(26px,4vw,36px);margin:8px 0 2px">${s.t}</h1><p class="mute">${s.place || s.dish ? (s.place || s.dish) + ". " : ""}${s.lv}. <span lang="en">${s.en}</span></p>${tabs()}${inner}</div></section>`; };
 const dots = (n, i) => `<div class="bar" role="img" aria-label="Khung ${Math.min(i + 1, n)} trên ${n}">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? "y" : k === i ? "c" : ""}"></i>`).join("")}</div>`;
 function storyPage(sound) {
   const s = storyOf(S.id);
@@ -518,12 +564,13 @@ function storyPage(sound) {
   if (S.i >= s.p.length) {
     const br = s.e && (S.br || "a"), other = br === "a" ? "b" : "a";
     const vi = S.id.startsWith("t-vn-") ? S.id.split("-")[2] - 1 : -1; if (vi >= 0 && P.best[S.id] == null) { P.best[S.id + "-day"] = Date.now(); HIT = vi + ""; NEW = vi; }
+    const ci = S.id.startsWith("t-eat-") ? S.id.split("-")[2] - 1 : -1; if (ci >= 0 && P.best[S.id] == null) { HIT = "c" + ci; NEWC = ci; }
     if (P.best[S.id] == null || (br && !seen(S.id, br))) { P.best[S.id] = 100; if (br) P.best[`${S.id}-end-${br}`] = 100; save(); }
     if (sound) confetti();
     const at = storyIds.indexOf(S.id), nx = at < 0 ? null : storyIds[at + 1];
     setTimeout(() => HIT = null);
-    return shell(s, `${vi >= 0 ? stampBox(vi, "") : ""}<h2 style="margin-top:20px">${br ? seen(S.id, other) ? "Bạn đã xem cả hai kết" : "Đây mới là một trong hai kết" : "Hết truyện. Đọc lại cả trang nhé"}</h2><div class="page">${s.p.map(p => `<figure>${stage(p, { lines: linesOf(p, true) })}<figcaption lang="en">${p.cap[0]}</figcaption></figure>`).join("")}</div>
-      ${s.fact ? `<p class="fix2 fact"><b>Bạn có biết?</b><span>${s.fact}</span></p>` : ""}<div class="acts">${br ? `<button class="btn ${seen(S.id, other) ? "alt" : ""}" data-other="${other}">Xem kết còn lại</button>` : ""}<a class="btn ${br && !seen(S.id, other) ? "alt" : ""}" href="#${S.id}${hasEx(S.id) ? "-lt-quiz" : "-nghe"}">${hasEx(S.id) ? "Làm bài tập" : "Nghe chép lời thoại"}</a>${hasEx(S.id) ? `<a class="btn alt" href="#${S.id}-nghe">Nghe chép</a>` : ""}<a class="btn alt" href="#${S.id}-ta">Tả tranh</a>${vi >= 0 ? `<a class="btn alt" href="#ho-chieu">Mở hộ chiếu</a>` : nx ? `<a class="btn alt" href="#${nx}">Truyện tiếp theo</a>` : ""}<button class="link" data-restart>Đọc lại từ đầu</button></div>`);
+    return shell(s, `${vi >= 0 ? stampBox(vi, "") : ci >= 0 ? cookBox(ci, "") : ""}<h2 style="margin-top:20px">${br ? seen(S.id, other) ? "Bạn đã xem cả hai kết" : "Đây mới là một trong hai kết" : "Hết truyện. Đọc lại cả trang nhé"}</h2><div class="page">${s.p.map(p => `<figure>${stage(p, { lines: linesOf(p, true) })}<figcaption lang="en">${p.cap[0]}</figcaption></figure>`).join("")}</div>
+      ${s.fact ? `<p class="fix2 fact"><b>Bạn có biết?</b><span>${s.fact}</span></p>` : ""}<div class="acts">${br ? `<button class="btn ${seen(S.id, other) ? "alt" : ""}" data-other="${other}">Xem kết còn lại</button>` : ""}<a class="btn ${br && !seen(S.id, other) ? "alt" : ""}" href="#${S.id}${hasEx(S.id) ? "-lt-quiz" : "-nghe"}">${hasEx(S.id) ? "Làm bài tập" : "Nghe chép lời thoại"}</a>${hasEx(S.id) ? `<a class="btn alt" href="#${S.id}-nghe">Nghe chép</a>` : ""}<a class="btn alt" href="#${S.id}-ta">Tả tranh</a>${vi >= 0 ? `<a class="btn alt" href="#ho-chieu">Mở hộ chiếu</a>` : ci >= 0 ? `<a class="btn alt" href="#am-thuc">Mở sổ bếp</a>` : nx ? `<a class="btn alt" href="#${nx}">Truyện tiếp theo</a>` : ""}<button class="link" data-restart>Đọc lại từ đầu</button></div>`);
   }
   const p = s.p[S.i], solved = S.ok[S.i], ls = linesOf(p, solved);
   const h = S.hot != null && p.hot[S.hot];
@@ -618,7 +665,7 @@ Reply with only a JSON object: {"stars": 1-5 integer, "praise": string, "fixes":
 // ---------- Truyện Claude viết theo ý bạn ----------
 let GONE = [], myDoc = null;
 const MAKE = { idea: "", place: "hoian", busy: false, err: "" };
-const SCN = { hanoi: "Phố cổ Hà Nội", halong: "Vịnh Hạ Long", sapa: "Ruộng bậc thang Sa Pa", hue: "Kinh thành Huế", danang: "Cầu Rồng Đà Nẵng", hoian: "Phố cổ Hội An", gongnight: "Buôn làng Tây Nguyên", dalat: "Đà Lạt", saigon: "TP. Hồ Chí Minh", cantho: "Chợ nổi Cần Thơ", phuquoc: "Bãi biển Phú Quốc", hagiang: "Đồi hoa Hà Giang", caobang: "Thác Bản Giốc", ninhbinh: "Sông núi Ninh Bình", phongnha: "Hang động Phong Nha", hoiannight: "Đêm đèn lồng Hội An", quynhon: "Tháp Chăm Quy Nhơn", nhatrang: "Bãi biển Nha Trang", muine: "Đồi cát Mũi Né", vungtau: "Hải đăng Vũng Tàu", chaudoc: "Rừng tràm Châu Đốc", tet: "Nhà ngày Tết", puppet: "Sân khấu múa rối nước", stall: "Quán ăn vỉa hè", kitchen: "Căn bếp", cafe: "Quán cà phê", stage: "Sân khấu ca nhạc", gate: "Cổng nhạc hội", airport: "Sân bay", office: "Văn phòng" };
+const SCN = { hanoi: "Phố cổ Hà Nội", halong: "Vịnh Hạ Long", sapa: "Ruộng bậc thang Sa Pa", hue: "Kinh thành Huế", danang: "Cầu Rồng Đà Nẵng", hoian: "Phố cổ Hội An", gongnight: "Buôn làng Tây Nguyên", dalat: "Đà Lạt", saigon: "TP. Hồ Chí Minh", cantho: "Chợ nổi Cần Thơ", phuquoc: "Bãi biển Phú Quốc", hagiang: "Đồi hoa Hà Giang", caobang: "Thác Bản Giốc", ninhbinh: "Sông núi Ninh Bình", phongnha: "Hang động Phong Nha", hoiannight: "Đêm đèn lồng Hội An", hotpot: "Quán lẩu", family: "Nhà một gia đình Việt", chestall: "Hàng chè", tetnight: "Sân nhà đêm giáp Tết", quynhon: "Tháp Chăm Quy Nhơn", nhatrang: "Bãi biển Nha Trang", muine: "Đồi cát Mũi Né", vungtau: "Hải đăng Vũng Tàu", chaudoc: "Rừng tràm Châu Đốc", tet: "Nhà ngày Tết", puppet: "Sân khấu múa rối nước", stall: "Quán ăn vỉa hè", kitchen: "Căn bếp", cafe: "Quán cà phê", stage: "Sân khấu ca nhạc", gate: "Cổng nhạc hội", airport: "Sân bay", office: "Văn phòng" };
 const ROLE = { Mai: "young Vietnamese woman", Ben: "American man", Emma: "red-haired tourist woman", Leo: "man who loves music", Linh: "young Vietnamese woman", Nam: "Vietnamese man, waiter or guide", Hoa: "cook, woman with apron", Bay: "older street vendor in a conical hat", Thu: "woman in a purple ao dai", May: "mountain homestay host", Hlan: "Ede woman from the Central Highlands", Grandma: "grandmother", Chef: "male chef", Clerk: "uniformed staff woman" };
 const IDEAS = ["Emma học trả giá ở chợ và mua nhầm món", "Ben đi đám cưới Việt Nam lần đầu", "Leo thử gói bánh chưng với bà", "Mai và Linh bị lỡ chuyến xe về quê", "Thả đèn lồng rồi mất điện thoại", "Ben tập lái xe máy ở thành phố", "Emma được mời ăn món rất lạ", "Đi xem lễ hội mà quên vé"];
 const clean = (x, n = 90) => typeof x === "string" ? x.replace(/[’‘]/g, "'").replace(/[<>&"“”`\\]/g, "").replace(/\s+/g, " ").trim().slice(0, n) : "";
@@ -693,7 +740,7 @@ function route(keep) {
   if (listening) dict.stop().catch(() => {});
   const h = decodeURIComponent(location.hash.slice(1)), l = lvl(h.split("-")[0]);
   const m = h.match(/^(w-[a-z]+-\d|[a-c]\d-\d)(?:-(quiz|role|chat))?$/), u = m && lessonOf(m[1]), kind = u ? m[2] || "lesson" : "";
-  const quiz = h === "xep-level" || (/^t-vn-\d+-lt-quiz$/.test(h) && !!lessonOf(h.replace("-quiz", ""))) || kind === "quiz" || (l && h === l.id + "-test"), role = kind === "role" && u.r.lines[0][0], chat = kind === "chat" && u.chat;
+  const quiz = h === "xep-level" || (/^t-(vn|eat)-\d+-lt-quiz$/.test(h) && !!lessonOf(h.replace("-quiz", ""))) || kind === "quiz" || (l && h === l.id + "-test"), role = kind === "role" && u.r.lines[0][0], chat = kind === "chat" && u.chat;
   if (!quiz) Q = null;
   if (!role) R = null;
   if (!chat) C = null;
@@ -705,11 +752,12 @@ function route(keep) {
   else if (u) lessonPage(m[1]);
   else if (st) { const mode = sm[2] || ""; if (S?.id !== sm[1] || S.mode !== mode) { S = { id: sm[1], mode, br: S?.id === sm[1] ? S.br : null, i: 0, ok: {}, miss: [], hot: null, res: {}, d: 0, txt: {}, fb: {}, tr: S?.tr }; goTo(0); storyPage(mode ? false : "in"); } else storyPage(); }
   else if (h === "ho-chieu") passPage();
+  else if (h === "am-thuc") cookPage();
   else if (h === "truyen") storiesPage();
   else if (h === "cong-viec") workPage();
   else if (h === "nguon") sourcePage();
   else if (l) levelPage(l); else home();
-  $("#nav").innerHTML = [["ho-chieu", "Hộ chiếu", h === "ho-chieu"], ["truyen", "Truyện", h === "truyen" || !!st || h.startsWith("t-")], ["cong-viec", "Công việc", h === "cong-viec" || h.startsWith("w-")]].map(([id, t, on]) => `<a href="#${id}" ${on ? 'aria-current="page"' : ""}>${t}</a>`).join("") + LEVELS.map(x => `<a href="#${x.id}" ${x === l ? 'aria-current="page"' : ""}>${x.id.toUpperCase()}</a>`).join("") + [["nguon", "Nguồn", h === "nguon"]].map(([id, t, on]) => `<a href="#${id}" ${on ? 'aria-current="page"' : ""}>${t}</a>`).join("");
+  $("#nav").innerHTML = [["ho-chieu", "Hộ chiếu", h === "ho-chieu"], ["am-thuc", "Ẩm thực", h === "am-thuc" || h.startsWith("t-eat-")], ["truyen", "Truyện", h === "truyen" || (h.startsWith("t-") && !h.startsWith("t-eat-"))], ["cong-viec", "Công việc", h === "cong-viec" || h.startsWith("w-")]].map(([id, t, on]) => `<a href="#${id}" ${on ? 'aria-current="page"' : ""}>${t}</a>`).join("") + LEVELS.map(x => `<a href="#${x.id}" ${x === l ? 'aria-current="page"' : ""}>${x.id.toUpperCase()}</a>`).join("") + [["nguon", "Nguồn", h === "nguon"]].map(([id, t, on]) => `<a href="#${id}" ${on ? 'aria-current="page"' : ""}>${t}</a>`).join("");
   $("#nav [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
   if (!keep) { main.classList.remove("enter"); main.offsetWidth; main.classList.add("enter"); clearTimeout(entT); entT = setTimeout(() => main.classList.remove("enter"), 600); scrollTo(0, 0); if (!quiz) $("h1")?.focus({ preventScroll: true }); }
 }
@@ -731,6 +779,10 @@ main.addEventListener("click", e => {
   else if (d.card) { CARD = CARD === +d.card ? null : +d.card; redoPass(`[data-card="${d.card}"]`); if (CARD != null) $(".cdet")?.scrollIntoView({ block: "nearest" }); }
   else if (d.turn) { const f = document.activeElement === b; flipTo(one(BK) + d.turn * (wide() ? 2 : 1)); if (f && !b.isConnected) ($(`#bnav [data-turn="${d.turn}"]:not([disabled])`) || $("#bnav .btabs button")).focus({ preventScroll: true }); }
   else if (d.page) { flipTo(+d.page); $("#bnav [aria-current]")?.focus({ preventScroll: true }); }
+  else if (d.taste) { const g = +d.taste; if (g === RIC.at) RIC.ok = true; else RIC.no.push(g); redoPass(RIC.ok ? ".ridl .btn" : ".ridl .opts button:not([disabled])"); if (RIC.ok) speak(EAT[g].p[0].cap[0]); }
+  else if (d.recipe) { const r = COOK.at[EAT[+d.recipe].id]; speak([...r.s.map(x => ({ text: x[0], voice: "glassy" }))]); }
+  else if ("cookon" in d) { hush(); P.best["cook-open"] = 100; save(); cookPage(true); scrollTo(0, 0); $("h1").focus({ preventScroll: true }); openT = setTimeout(() => { if (!BK) flipTo(1); }, 500); }
+  else if ("cookread" in d) speak(COOK.open.flatMap(p => [{ text: p.cap[0], voice: "buttery" }, ...p.say.map(x => ({ text: x[1], voice: VOICE[x[0]] || "airy" }))]));
   else if (d.guess) { const g = +d.guess; if (g === RID.at) RID.ok = true; else RID.no.push(g); redoPass(RID.ok ? ".ridl .btn" : ".ridl .opts button:not([disabled])"); if (RID.ok) speak(VN[g].p[0].cap[0]); }
   else if ("depart" in d) { hush(); P.best["trip-open"] = 100; save(); passPage(true); scrollTo(0, 0); $("h1").focus({ preventScroll: true }); openT = setTimeout(() => { if (!BK) flipTo(1); }, 500); }
   else if ("make21" in d) { location.hash = "truyen"; setTimeout(() => $("#maker")?.scrollIntoView(), 120); }
